@@ -3,12 +3,11 @@ let cartService;
 class ShoppingCartService {
 
     cart = {
-        items:[],
-        total:0
+        items: [],
+        total: 0
     };
 
-    addToCart(productId)
-    {
+    addToCart(productId) {
         const url = `${config.baseUrl}/cart/products/${productId}`;
         // const headers = userService.getHeaders();
 
@@ -29,8 +28,7 @@ class ShoppingCartService {
             })
     }
 
-    setCart(data)
-    {
+    setCart(data) {
         this.cart = {
             items: [],
             total: 0
@@ -43,8 +41,7 @@ class ShoppingCartService {
         }
     }
 
-    loadCart()
-    {
+    loadCart() {
 
         const url = `${config.baseUrl}/cart`;
 
@@ -66,46 +63,38 @@ class ShoppingCartService {
 
     }
 
-    loadCartPage()
-    {
-        // templateBuilder.build("cart", this.cart, "main");
+    loadCartPage() {
+        if (!userService.isLoggedIn()) {
+            showLoginForm();
+            return;
+        }
 
-        const main = document.getElementById("main")
-        main.innerHTML = "";
+        const items = this.cart.items.map(item => ({
+            productId: item.product.productId,
+            name: item.product.name,
+            imageUrl: item.product.imageUrl,
+            quantity: item.quantity,
 
-        let div = document.createElement("div");
-        div.classList="filter-box";
-        main.appendChild(div);
+            priceText: Number(item.product.price).toFixed(2),
 
-        const contentDiv = document.createElement("div")
-        contentDiv.id = "content";
-        contentDiv.classList.add("content-form");
+            lineTotal: (
+                Number(item.product.price) * item.quantity
+            ).toFixed(2)
+        }));
 
-        const cartHeader = document.createElement("div")
-        cartHeader.classList.add("cart-header")
+        const data = {
+            items,
+            showClearCart: items.length > 0,
+            hasItems: items.length > 0,
+            isEmpty: items.length === 0,
+            itemCount: items.reduce((total, item) => total + item.quantity, 0),
+            subtotal: Number(this.cart.total).toFixed(2)
+        };
 
-        const h1 = document.createElement("h1")
-        h1.innerText = "Cart";
-        cartHeader.appendChild(h1);
-
-        const button = document.createElement("button");
-        button.classList.add("btn")
-        button.classList.add("btn-danger")
-        button.innerText = "Clear";
-        button.addEventListener("click", () => this.clearCart());
-        cartHeader.appendChild(button)
-
-        contentDiv.appendChild(cartHeader)
-        main.appendChild(contentDiv);
-
-        // let parent = document.getElementById("cart-item-list");
-        this.cart.items.forEach(item => {
-            this.buildItem(item, contentDiv)
-        });
+        templateBuilder.build('cart', data, 'main');
     }
 
-    buildItem(item, parent)
-    {
+    buildItem(item, parent) {
         let outerDiv = document.createElement("div");
         outerDiv.classList.add("cart-item");
 
@@ -141,40 +130,38 @@ class ShoppingCartService {
         parent.appendChild(outerDiv);
     }
 
-    clearCart()
-    {
+    clearCart() {
 
         const url = `${config.baseUrl}/cart`;
 
         axios.delete(url)
-             .then(response => {
-                 this.cart = {
-                     items: [],
-                     total: 0
-                 }
+            .then(response => {
+                this.cart = {
+                    items: [],
+                    total: 0
+                }
 
-                 this.cart.total = response.data.total;
+                this.cart.total = response.data.total;
 
-                 for (const [key, value] of Object.entries(response.data.items)) {
-                     this.cart.items.push(value);
-                 }
+                for (const [key, value] of Object.entries(response.data.items)) {
+                    this.cart.items.push(value);
+                }
 
-                 this.updateCartDisplay()
-                 this.loadCartPage()
+                this.updateCartDisplay()
+                this.loadCartPage()
 
-             })
-             .catch(error => {
+            })
+            .catch(error => {
 
-                 const data = {
-                     error: "Empty cart failed."
-                 };
+                const data = {
+                    error: "Empty cart failed."
+                };
 
-                 templateBuilder.append("error", data, "errors")
-             })
+                templateBuilder.append("error", data, "errors")
+            })
     }
 
-    updateCartDisplay()
-    {
+    updateCartDisplay() {
         try {
             const itemCount = this.cart.items.length;
             const cartControl = document.getElementById("cart-items")
@@ -194,8 +181,7 @@ class ShoppingCartService {
 document.addEventListener('DOMContentLoaded', () => {
     cartService = new ShoppingCartService();
 
-    if(userService.isLoggedIn())
-    {
+    if (userService.isLoggedIn()) {
         cartService.loadCart();
     }
 

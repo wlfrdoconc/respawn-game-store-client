@@ -234,8 +234,9 @@ function showCart() {
 }
 
 function clearCart() {
-    cartService.clearCart();
-    cartService.loadCartPage();
+    if (confirm("Remove all items from your cart?")) {
+        cartService.clearCart();
+    }
 }
 
 function setCategory(control) {
