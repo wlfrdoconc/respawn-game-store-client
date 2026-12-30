@@ -201,8 +201,8 @@ function loadCatalog(categoryId = 0, preserveFilters = false) {
     });
 }
 
-function editProfile() {
-    profileService.loadProfile();
+function editProfile(returnToCheckout = false) {
+    profileService.loadProfile(returnToCheckout);
 }
 
 function saveProfile() {
@@ -231,6 +231,128 @@ function saveProfile() {
 
 function showCart() {
     cartService.loadCartPage();
+}
+
+function hasValidShipping(profile) {
+    const fields = {
+        address: 100,
+        city: 50,
+        state: 50,
+        zip: 20
+    };
+
+    return Object.entries(fields).every(([field, maxLength]) => {
+        const value = profile?.[field];
+
+        return typeof value === "string"
+            && value.trim().length > 0
+            && value.length <= maxLength;
+    });
+}
+
+async function showCheckout() {
+    if (!userService.isLoggedIn()) {
+        showLoginForm();
+        return;
+    }
+
+    const main = document.getElementById('main');
+    const session = cartService.sessionVersion;
+
+    main.innerHTML = `
+        <div id="checkout-root">
+            Loading checkout...
+        </div>
+    `;
+
+    const root = document.getElementById('checkout-root');
+    const headers = userService.getHeaders();
+
+    const isCurrent = () =>
+        root.isConnected &&
+        session === cartService.sessionVersion;
+
+    try {
+        await cartService.pending;
+
+        if (!isCurrent()) return;
+
+        const cartResponse = await axios.get(
+            `${config.baseUrl}/cart`,
+            { headers }
+        );
+
+        if (!isCurrent()) return;
+
+        cartService.setCart(cartResponse.data);
+
+        if (cartService.cart.items.length === 0) {
+            showCart();
+            return;
+        }
+
+        const [profileResponse, templateResponse] =
+            await Promise.all([
+                axios.get(`${config.baseUrl}/profile`, { headers }),
+                axios.get('templates/checkout.html')
+            ]);
+
+        if (!isCurrent()) return;
+
+        const profile = profileResponse.data;
+        const shippingValid = hasValidShipping(profile);
+
+        const items = cartService.cart.items.map(item => ({
+            name: item.product.name,
+            imageUrl: item.product.imageUrl,
+            quantity: item.quantity,
+            lineTotal: Number(item.lineTotal).toFixed(2)
+        }));
+
+        const data = {
+            firstName: profile?.firstName || "",
+            lastName: profile?.lastName || "",
+            address: profile?.address || "",
+            city: profile?.city || "",
+            state: profile?.state || "",
+            zip: profile?.zip || "",
+            shippingValid,
+            shippingInvalid: !shippingValid,
+            items,
+            itemCount: cartService.getItemCount(),
+            subtotal: Number(cartService.cart.total).toFixed(2)
+        };
+
+        root.innerHTML = Mustache.render(
+            templateResponse.data,
+            data
+        );
+
+        window.scrollTo(0, 0);
+    }
+    catch (error) {
+        if (!isCurrent()) return;
+
+        if ([401, 403].includes(error.response?.status)) {
+            userService.logout();
+            showLoginForm();
+            return;
+        }
+
+        root.innerHTML = `
+            <p>Unable to load checkout information.</p>
+            <button class="btn btn-primary"
+                    onclick="showCheckout()">
+                Retry
+            </button>
+            <button class="continue-shopping"
+                    onclick="showCart()">
+                Back to cart
+            </button>
+        `;
+
+        console.error(error);
+    }
 }
 
 function clearCart() {
