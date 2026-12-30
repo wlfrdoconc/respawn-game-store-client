@@ -1,0 +1,11 @@
+{{#categories}}
+<button type="button" class="category-tile"
+        data-category-id="{{categoryId}}"
+        onclick="loadCatalog(Number(this.dataset.categoryId))">
+
+    <h3>{{name}}</h3>
+
+    <img src="{{imageUrl}}" alt="">
+
+</button>
+{{/categories}}

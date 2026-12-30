@@ -1,41 +1,43 @@
-<div class="filter-box">
-    <h3>Filter</h3>
+<div class="store-home">
 
-    <div class="form-floating mb-3">
-        <select name="" id="category-select" class="form-select"
-            onchange="setCategory(this)"
-        >
-            <option value="0">Show All</option>
-        </select>
-        <label for="category-select">Category</label>
+    <section class="hero">
+
+        <div class="hero-copy">
+            <h1>Great games<br>never get old.</h1>
+
+            <p>From cartridges to the latest releases.</p>
+
+            <button class="btn btn-primary"
+                    onclick="loadCatalog()">
+                Shop games
+            </button>
+        </div>
+
+        <div class="hero-art">
+             <img src="images/branding/hero.png"
+                alt="Retro and modern gaming hardware">
+        </div>
+
+    </section>
+
+    <section class="home-section">
+    <h2>Shop by category</h2>
+    <div id="home-categories" class="category-grid">
+        <p>Loading categories...</p>
     </div>
-    <div>
-        <label for="min-price" class="form-label">Minimum Price: $ <span id="min-price-display">0</span></label>
-        <input type="range" class="form-range" id="min-price" min="0" max="200" value="0" onchange="setMinPrice(this)">
-    </div>
-    <div>
-        <label for="max-price" class="form-label">Maximum Price: $ <span id="max-price-display">200</span></label>
-        <input type="range" class="form-range" id="max-price" min="0" max="200" value="200" onchange="setMaxPrice(this)">
+</section>
+
+<section class="home-section">
+    <div class="section-heading">
+        <h2>Featured games</h2>
+        <a href="#" onclick="loadCatalog(); return false;">
+            View all games →
+        </a>
     </div>
 
-    <div class="form-floating mb-3">
-        <select name="" id="subcategory-select" class="form-select"
-                onchange="setSubcategory(this)"
-        >
-            <option value="">Show All</option>
-            <option>Action</option>
-            <option>Adventure</option>
-            <option>RPG</option>
-            <option>Sports</option>
-            <option>Racing</option>
-            <option>Shooter</option>
-            <option>Fighting</option>
-            <option>Strategy</option>
-            <option>Simulation</option>
-            <option>Puzzle</option>
-        </select>
-        <label for="subcategory-select">Genre</label>
+    <div id="home-featured" class="featured-grid">
+        <p>Loading games...</p>
     </div>
+</section>
 
 </div>
-<div id="content" class="content"></div>
