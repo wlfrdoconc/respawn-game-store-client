@@ -4,6 +4,8 @@ class ProductService {
 
     photos = [];
 
+    titleSearch = "";
+    searchVersion = 0;
 
     filter = {
         cat: undefined,
@@ -18,7 +20,7 @@ class ProductService {
                 if (qs.length > 0) { qs += `&${minP}`; }
                 else { qs = minP; }
             }
-            if (this.filter.maxPrice) {
+            if (this.filter.maxPrice != undefined) {
                 const maxP = `maxPrice=${this.filter.maxPrice}`;
                 if (qs.length > 0) { qs += `&${maxP}`; }
                 else { qs = maxP; }
@@ -55,8 +57,12 @@ class ProductService {
         else this.filter.minPrice = price;
     }
     addMaxPriceFilter(price) {
-        if (price == 0 || price == "") this.clearMaxPriceFilter();
-        else this.filter.maxPrice = price;
+        if (price === "" || price == null) {
+            this.clearMaxPriceFilter();
+        }
+        else {
+            this.filter.maxPrice = price;
+        }
     }
     addSubcategoryFilter(subCategory) {
         if (subCategory == "") this.clearSubcategoryFilter();
@@ -116,32 +122,69 @@ class ProductService {
 
         if (!container) return;
 
-        container.textContent = "Loading products...";
+        const version = ++this.searchVersion;
+
+        container.innerHTML = `
+        <div class="catalog-status">
+            Loading products...
+        </div>
+    `;
 
         try {
             const url =
                 `${config.baseUrl}/products${this.filter.queryString()}`;
 
-            const products = await this.getDisplayData(url);
+            const [allProducts, template] = await Promise.all([
+                this.getDisplayData(url),
+                axios.get('templates/product.html')
+            ]);
 
-            if (!container.isConnected) return;
+            const query = this.titleSearch.trim().toLowerCase();
+
+            const products = allProducts.filter(product =>
+                product.name.toLowerCase().includes(query)
+            );
+
+            if (!container.isConnected ||
+                version !== this.searchVersion) return;
 
             if (products.length === 0) {
-                container.textContent = "No products found.";
+                container.innerHTML = `
+                <div class="catalog-status">
+                    <h3>No products found</h3>
+                    <p>Try changing your search or filters.</p>
+
+                    <button class="btn btn-primary"
+                            onclick="clearFilters()">
+                        Clear filters
+                    </button>
+                </div>
+            `;
+
                 return;
             }
 
-            templateBuilder.build(
-                'product',
-                { products },
-                'content',
-                this.enableButtons
+            container.innerHTML = Mustache.render(
+                template.data,
+                { products }
             );
+
+            this.enableButtons();
         }
         catch (error) {
-            if (container.isConnected) {
-                container.textContent = "Unable to load products.";
-            }
+            if (!container.isConnected ||
+                version !== this.searchVersion) return;
+
+            container.innerHTML = `
+            <div class="catalog-status">
+                <h3>Unable to load products</h3>
+
+                <button class="btn btn-primary"
+                        onclick="productService.search()">
+                    Try again
+                </button>
+            </div>
+        `;
 
             console.error(error);
         }
