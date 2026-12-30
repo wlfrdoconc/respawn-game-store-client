@@ -214,3 +214,388 @@ main > .content-form .cart-item
     margin-bottom: 2px !important;
 }
 
+/* ========================================
+   Respawn V4 Design System
+   ======================================== */
+
+:root {
+    --background: #0F0F17;
+    --surface: #1C1C2B;
+
+    --brand: #8B5CF6;
+    --primary: #7545D5;
+    --accent: #C4B5FD;
+
+    --text-primary: #F8FAFC;
+    --text-secondary: #94A3B8;
+
+    --border: #64748B;
+    --border-subtle: #343443;
+
+    --success: #86EFAC;
+    --error: #FCA5A5;
+
+    --font-heading: 'Space Grotesk', sans-serif;
+    --font-body: 'Inter', sans-serif;
+
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --content-width: 1280px;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: var(--background);
+    color: var(--text-primary);
+    font-family: var(--font-body);
+    font-size: 16px;
+}
+
+/* Typography */
+
+h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-heading);
+    font-weight: 600;
+}
+
+a {
+    color: var(--accent);
+}
+
+a:hover {
+    color: var(--text-primary);
+}
+
+/* Accessibility */
+
+:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 4px;
+}
+
+/* Buttons */
+
+.btn {
+    min-height: 44px;
+    border-radius: var(--radius-sm);
+    font-weight: 500;
+}
+
+.btn-primary,
+.btn-success {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #FFFFFF;
+}
+
+.btn-primary:hover,
+.btn-success:hover {
+    background: #6436BC;
+    border-color: #6436BC;
+}
+
+/* Form controls */
+
+.form-control,
+.form-select {
+    background-color: var(--surface);
+    color: var(--text-primary);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+}
+
+.form-control:focus,
+.form-select:focus {
+    background-color: var(--surface);
+    color: var(--text-primary);
+    border-color: var(--accent);
+    box-shadow: none;
+}
+
+.form-control::placeholder {
+    color: var(--text-secondary);
+}
+
+/* Product cards */
+
+.product {
+    background: var(--surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    padding: 16px;
+}
+
+.product .price {
+    color: var(--text-primary);
+    font-weight: 600;
+}
+
+/* Modal windows */
+
+.modal-content {
+    background: var(--surface);
+    color: var(--text-primary);
+    border-radius: var(--radius-md);
+}
+
+/* Temporary header styling */
+
+#header-user {
+    background: var(--background);
+    border-bottom: 1px solid var(--border-subtle);
+    box-shadow: none;
+}
+
+#header-user a:hover {
+    color: var(--accent);
+}
+
+/* ========================================
+   Respawn Navigation
+   ======================================== */
+
+#header-user {
+    height: auto;
+    padding: 0;
+    background: var(--background);
+    border-bottom: 1px solid var(--border-subtle);
+    box-shadow: none;
+}
+
+#header-user .respawn-nav {
+    width: 100%;
+    max-width: var(--content-width);
+    height: auto;
+    margin: 0 auto;
+    padding: 16px 24px;
+    display: flex;
+    align-items: center;
+    gap: 32px;
+}
+
+.wordmark {
+    font-family: var(--font-heading);
+    font-size: 30px;
+    font-weight: 700;
+    letter-spacing: -1.5px;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.wordmark span {
+    color: var(--brand);
+}
+
+.nav-links,
+#header-user .nav-actions {
+    display: flex;
+    height: auto;
+    align-items: center;
+    gap: 24px;
+}
+
+.nav-links a {
+    font-weight: 500;
+    text-decoration: none;
+}
+
+#header-user .nav-actions {
+    margin-left: auto;
+}
+
+.nav-action {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    border: none;
+    background: transparent;
+    color: var(--text-primary);
+    cursor: pointer;
+}
+
+.nav-action:hover {
+    color: var(--accent);
+}
+
+.nav-username {
+    color: var(--text-secondary);
+    font-size: 14px;
+}
+
+/* Responsive navigation */
+
+@media (max-width: 767px) {
+    #header-user .respawn-nav {
+        padding: 12px 16px;
+        gap: 16px;
+        flex-wrap: wrap;
+    }
+
+    .nav-links,
+    #header-user .nav-actions {
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+
+    .nav-username {
+        display: none;
+    }
+
+    .wordmark {
+        font-size: 26px;
+    }
+}
+
+/* ========================================
+   Responsive Layout
+   ======================================== */
+
+#header-user .respawn-nav {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+}
+
+#header-user .nav-actions {
+    justify-content: flex-end;
+    margin-left: 0;
+}
+
+.btn {
+    text-transform: none;
+}
+
+/* Main content */
+
+#main {
+    max-width: var(--content-width);
+    width: 100%;
+    margin: 32px auto;
+    padding: 0 24px;
+    display: grid;
+    grid-template-columns: 240px minmax(0, 1fr);
+    gap: 24px;
+    height: auto;
+    min-height: calc(100vh - 150px);
+}
+
+#main > .filter-box {
+    width: 100%;
+    min-width: 0;
+    padding: 0;
+}
+
+#main > .content {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    height: auto;
+    overflow: visible;
+    align-content: start;
+}
+
+.product {
+    margin: 0;
+    min-width: 0;
+}
+
+.product h4 {
+    font-size: 18px;
+    line-height: 1.4;
+}
+
+.product p {
+    color: var(--text-secondary);
+    font-size: 14px;
+}
+
+/* Filter styling */
+
+.form-floating > label {
+    color: var(--text-secondary);
+}
+
+.form-floating > label::after {
+    background-color: var(--surface) !important;
+}
+
+.form-range::-webkit-slider-thumb {
+    background: var(--brand);
+}
+
+.form-range::-moz-range-thumb {
+    background: var(--brand);
+}
+
+/* Tablet */
+
+@media (max-width: 991px) {
+    #main {
+        grid-template-columns: 200px minmax(0, 1fr);
+    }
+
+    #main > .content {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+/* Mobile */
+
+@media (max-width: 767px) {
+    #header-user .respawn-nav {
+        display: flex;
+        flex-wrap: wrap;
+    }
+
+    #header-user .nav-actions {
+        margin-left: auto;
+    }
+
+    #main {
+        grid-template-columns: minmax(0, 1fr);
+        padding: 0 16px;
+        margin: 24px auto;
+    }
+
+    #main > .content {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 359px) {
+    #main > .content {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+/* Final navigation adjustments */
+
+#header-user > .respawn-nav {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+}
+
+#header-user .nav-actions {
+    margin-left: auto;
+    flex-shrink: 0;
+}
+
+/* Improve filter label contrast */
+
+.form-floating > .form-select ~ label,
+.form-floating > .form-control ~ label {
+    color: var(--text-secondary);
+    opacity: 1;
+}
+
+/* Improve dropdown visibility */
+
+.form-select {
+    color-scheme: dark;
+}
