@@ -1362,3 +1362,60 @@ a:hover {
     align-items: center;
     margin-bottom: 20px;
 }
+
+/* V4 Order Confirmation */
+
+.order-confirmation {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 60px 24px;
+}
+
+.confirmation-header {
+    text-align: center;
+    margin-bottom: 40px;
+}
+
+.confirmation-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 72px;
+    height: 72px;
+    margin: 0 auto 24px;
+    border-radius: 50%;
+    background: rgba(34, 197, 94, 0.12);
+    color: #4ade80;
+    font-size: 32px;
+}
+
+.confirmation-header h1 {
+    font-size: 36px;
+    font-weight: 700;
+    margin-bottom: 12px;
+}
+
+.confirmation-header p,
+.confirmation-note {
+    color: #9ca3af;
+}
+
+.confirmation-order-id {
+    display: inline-block;
+    color: #c4b5fd;
+    margin-top: 12px;
+    font-weight: 600;
+}
+
+.order-confirmation .checkout-panel {
+    margin-bottom: 20px;
+}
+
+.confirmation-note {
+    text-align: center;
+    margin: 24px 0;
+}
+
+.order-confirmation .checkout-button {
+    width: 100%;
+}

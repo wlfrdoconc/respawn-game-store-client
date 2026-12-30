@@ -251,6 +251,8 @@ function hasValidShipping(profile) {
 }
 
 async function showCheckout() {
+    if (orderSubmitting) return;
+
     if (!userService.isLoggedIn()) {
         showLoginForm();
         return;
@@ -302,6 +304,9 @@ async function showCheckout() {
         const profile = profileResponse.data;
         const shippingValid = hasValidShipping(profile);
 
+        const orderUncertain =
+            sessionStorage.getItem(getOrderKey()) !== null;
+
         const items = cartService.cart.items.map(item => ({
             name: item.product.name,
             imageUrl: item.product.imageUrl,
@@ -318,6 +323,12 @@ async function showCheckout() {
             zip: profile?.zip || "",
             shippingValid,
             shippingInvalid: !shippingValid,
+            orderUncertain,
+
+            orderDisabled: !shippingValid || orderUncertain
+                ? "disabled"
+                : "",
+
             items,
             itemCount: cartService.getItemCount(),
             subtotal: Number(cartService.cart.total).toFixed(2)
@@ -327,6 +338,8 @@ async function showCheckout() {
             templateResponse.data,
             data
         );
+
+        root.dataset.shippingValid = String(shippingValid);
 
         window.scrollTo(0, 0);
     }
@@ -350,6 +363,169 @@ async function showCheckout() {
                 Back to cart
             </button>
         `;
+
+        console.error(error);
+    }
+
+    console.error(error);
+}
+
+let orderSubmitting = false;
+
+function getOrderKey() {
+    return `respawn:order-pending:${userService.getCurrentUser().userId}`;
+}
+
+async function placeOrder() {
+    if (orderSubmitting) return;
+
+    if (!userService.isLoggedIn()) {
+        showLoginForm();
+        return;
+    }
+
+    const root = document.getElementById('checkout-root');
+    const button = document.getElementById('place-order-button');
+    const status = document.getElementById('order-status');
+
+    if (!root || !button || button.disabled) return;
+    if (root.dataset.shippingValid !== "true") return;
+
+    if (cartService.cart.items.length === 0) {
+        showCart();
+        return;
+    }
+
+    const key = getOrderKey();
+    const session = cartService.sessionVersion;
+
+    if (sessionStorage.getItem(key) !== null) return;
+
+    orderSubmitting = true;
+    button.disabled = true;
+    button.textContent = "Placing order...";
+
+    let confirmed = false;
+
+    try {
+        await cartService.pending;
+
+        if (!root.isConnected ||
+            session !== cartService.sessionVersion) return;
+
+        sessionStorage.setItem(key, "pending");
+
+        let response;
+
+        try {
+            response = await axios.post(
+                `${config.baseUrl}/orders`,
+                {},
+                {
+                    headers: userService.getHeaders(),
+                    timeout: 15000
+                }
+            );
+        }
+        catch (error) {
+            const code = error.response?.status;
+            const rejected = [400, 401, 403, 404, 409, 422]
+                .includes(code);
+
+            if (rejected) {
+                sessionStorage.removeItem(key);
+            }
+
+            if (session !== cartService.sessionVersion) return;
+
+            if ([401, 403].includes(code)) {
+                userService.logout();
+                showLoginForm();
+                return;
+            }
+
+            status.textContent = rejected
+                ? "Unable to place order. Check your cart and shipping information."
+                : "Order status is uncertain. Do not submit another order until verified.";
+
+            console.error(error);
+            return;
+        }
+
+        confirmed = true;
+        sessionStorage.removeItem(key);
+
+        if (session !== cartService.sessionVersion) return;
+
+        cartService.setCart({
+            items: {},
+            total: 0
+        });
+
+        if (root.isConnected) {
+            await showOrderConfirmation(response.data, root, session);
+        }
+
+        await cartService.loadCart();
+    }
+    finally {
+        orderSubmitting = false;
+
+        if (button.isConnected) {
+            button.textContent = "Place order";
+            button.disabled =
+                confirmed || sessionStorage.getItem(key) !== null;
+        }
+    }
+}
+
+
+async function showOrderConfirmation(order, root, session) {
+    const items = (order.lineItems || []).map(item => ({
+        name: item.product.name,
+        imageUrl: item.product.imageUrl,
+        quantity: item.quantity,
+        lineTotal: (
+            Number(item.salesPrice) *
+            item.quantity *
+            (1 - Number(item.discount || 0))
+        ).toFixed(2)
+    }));
+
+    const subtotal = items.reduce(
+        (total, item) => total + Number(item.lineTotal),
+        0
+    ).toFixed(2);
+
+    const data = {
+        orderId: order.orderId,
+        hasOrderId: Boolean(order.orderId),
+        address: order.address,
+        city: order.city,
+        state: order.state,
+        zip: order.zip,
+        items,
+        subtotal
+    };
+
+    try {
+        const response = await axios.get(
+            'templates/order-confirmation.html'
+        );
+
+        if (!root.isConnected ||
+            session !== cartService.sessionVersion) return;
+
+        root.innerHTML = Mustache.render(response.data, data);
+
+        window.scrollTo(0, 0);
+    }
+    catch (error) {
+        if (!root.isConnected ||
+            session !== cartService.sessionVersion) return;
+
+        root.textContent =
+            `Order #${order.orderId} was successfully placed.`;
 
         console.error(error);
     }
