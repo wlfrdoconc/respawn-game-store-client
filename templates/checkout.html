@@ -78,9 +78,19 @@
                 No payment is collected for this order.
             </p>
 
-            <button type="button" class="btn btn-primary checkout-button" disabled>
+            {{#orderUncertain}}
+            <p class="checkout-warning" role="alert">
+                Your previous order could not be verified.
+                Check its status before placing another order.
+            </p>
+            {{/orderUncertain}}
+
+            <button type="button" id="place-order-button" class="btn btn-primary checkout-button" onclick="placeOrder()"
+                {{orderDisabled}}>
                 Place order
             </button>
+
+            <p id="order-status" role="status"></p>
 
         </aside>
 
