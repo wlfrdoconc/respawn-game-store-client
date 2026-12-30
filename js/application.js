@@ -304,14 +304,3 @@ function closeError(control) {
 document.addEventListener('DOMContentLoaded', () => {
     loadHome();
 });
-
-function closeError(control) {
-    setTimeout(() => {
-        control.click();
-    }, 3000);
-}
-
-document.addEventListener('DOMContentLoaded', () => {
-
-    loadHome();
-});
