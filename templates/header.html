@@ -1,27 +1,53 @@
-
 {{#loggedin}}
-<div id="links">
-    <img src="./images/logo.svg" alt="videogamestore logo">
-    <a href="#" onclick="loadHome()">Home</a>
-    <a href="#" onclick="editProfile()">Profile</a>
-    <a href="#" onclick="showCart()">View Cart</a>
-</div>
+<div class="respawn-nav">
 
-<div>
-    Welcome&nbsp;<span style="font-weight: bold">{{username}}</span>&nbsp;|&nbsp;<a href="#" onclick="userService.logout();return false;">logout</a>
-    <div class="cart" onclick="showCart()">
-        <i class="fa-solid fa-cart-shopping"></i>
-        <div id="cart-items">0</div>
+    <a class="wordmark" href="#" onclick="loadHome(); return false;">
+        respawn<span>.</span>
+    </a>
+
+    <nav class="nav-links" aria-label="Main navigation">
+        <a href="#" onclick="loadHome(); return false;">Shop</a>
+        <a href="#" onclick="editProfile(); return false;">Profile</a>
+    </nav>
+
+    <div class="nav-actions">
+
+        <span class="nav-username">{{username}}</span>
+
+        <button class="nav-action"
+                onclick="showCart()"
+                aria-label="View shopping cart">
+            <i class="fa-solid fa-cart-shopping" aria-hidden="true"></i>
+            <span id="cart-items">0</span>
+        </button>
+
+        <button class="nav-action" onclick="userService.logout()">
+            Sign out
+        </button>
+
     </div>
+
 </div>
 {{/loggedin}}
-{{#loggedout}}
-<div id="links">
-    <img src="./images/logo.svg" alt="videogamestore logo">
-    <a href="#" onclick="loadHome()">Home</a>
-</div>
 
-<div>
-    <a href="#"  onclick="showLoginForm();return false;">login</a>
+{{#loggedout}}
+<div class="respawn-nav">
+
+    <a class="wordmark" href="#" onclick="loadHome(); return false;">
+        respawn<span>.</span>
+    </a>
+
+    <nav class="nav-links" aria-label="Main navigation">
+        <a href="#" onclick="loadHome(); return false;">Shop</a>
+    </nav>
+
+    <div class="nav-actions">
+
+        <button class="btn btn-primary" onclick="showLoginForm()">
+            Sign in
+        </button>
+
+    </div>
+
 </div>
 {{/loggedout}}
