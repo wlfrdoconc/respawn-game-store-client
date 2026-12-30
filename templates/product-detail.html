@@ -1,0 +1,44 @@
+<section class="product-detail-page">
+
+    <button type="button"
+            class="detail-back"
+            onclick="backFromProductDetail()">
+        ← Back to products
+    </button>
+
+    <div class="product-detail-grid">
+
+        <div class="detail-image">
+            <img src="images/products/{{imageUrl}}"
+                 alt="{{name}}">
+        </div>
+
+        <div class="detail-info">
+
+            <p class="detail-category">{{categoryName}}</p>
+
+            <h1>{{name}}</h1>
+
+            <p class="detail-price">${{priceText}}</p>
+
+            <p class="detail-description">
+                {{description}}
+            </p>
+
+            <p class="detail-stock">
+                Available stock: {{stock}}
+            </p>
+
+            <button type="button"
+                    class="btn btn-primary"
+                    data-product-id="{{productId}}"
+                    onclick="addProductToCart(Number(this.dataset.productId))"
+                    {{disabledAttribute}}>
+                {{cartLabel}}
+            </button>
+
+        </div>
+
+    </div>
+
+</section>
