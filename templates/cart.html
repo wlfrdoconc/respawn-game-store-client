@@ -31,7 +31,21 @@
           </p>
 
           <div class="cart-quantity">
-            Quantity: {{quantity}}
+
+            <button type="button" aria-label="Decrease quantity of {{name}}" data-product-id="{{productId}}"
+              onclick="cartService.changeQuantity(Number(this.dataset.productId), -1)">
+              −
+            </button>
+
+            <input type="number" min="1" step="1" value="{{quantity}}" aria-label="Quantity of {{name}}"
+              data-product-id="{{productId}}"
+              onchange="cartService.updateQuantity(Number(this.dataset.productId), Number(this.value))">
+
+            <button type="button" aria-label="Increase quantity of {{name}}" data-product-id="{{productId}}"
+              onclick="cartService.changeQuantity(Number(this.dataset.productId), 1)">
+              +
+            </button>
+
           </div>
         </div>
 
