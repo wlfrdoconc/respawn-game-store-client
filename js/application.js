@@ -30,10 +30,98 @@ function showImageDetailForm(product, imageUrl)
 
 function loadHome()
 {
-    templateBuilder.build('home',{},'main')
+    templateBuilder.build('home', {}, 'main', () => {
+        loadHomeCategories();
+        loadFeaturedProducts();
+    });
+}
 
-    productService.search();
-    categoryService.getAllCategories(loadCategories);
+function loadHomeCategories()
+{
+    const categoryImages = {
+    "Console Games": "images/branding/console-games.png",
+    "PC Games": "images/branding/pc-games.png",
+    "Gaming Accessories": "images/branding/accessories.png"
+    };
+
+    categoryService.getAllCategories(categories => {
+        if (!document.getElementById('home-categories')) return;
+
+        categories.forEach(category => {
+            category.imageUrl =
+                categoryImages[category.name] || "images/products/no-image.jpg";
+        });
+
+        templateBuilder.build(
+            'home-categories',
+            { categories },
+            'home-categories'
+        );
+    });
+}
+
+function loadFeaturedProducts()
+{
+    Promise.all([
+        axios.get(`${config.baseUrl}/products`),
+        axios.get('./images/products/photos.json')
+    ])
+    .then(([productResponse, photoResponse]) => {
+        if (!document.getElementById('home-featured')) return;
+
+        const products = productResponse.data
+            .filter(product => product.featured)
+            .slice(0, 4);
+
+        products.forEach(product => {
+            if (!photoResponse.data.includes(product.imageUrl)) {
+                product.imageUrl = "no-image.jpg";
+            }
+        });
+
+        if (products.length === 0) {
+            document.getElementById('home-featured').textContent =
+                "No featured games available.";
+            return;
+        }
+
+        templateBuilder.build(
+            'product',
+            { products },
+            'home-featured',
+            productService.enableButtons
+        );
+    })
+    .catch(() => {
+        const container = document.getElementById('home-featured');
+
+        if (container) {
+            container.textContent = "Unable to load featured games.";
+        }
+    });
+}
+
+function loadCatalog(categoryId = 0)
+{
+    productService.clearCategoryFilter();
+    productService.clearMinPriceFilter();
+    productService.clearMaxPriceFilter();
+    productService.clearSubcategoryFilter();
+
+    productService.addCategoryFilter(categoryId);
+
+    templateBuilder.build('catalog', {}, 'main', () => {
+        productService.search();
+
+        categoryService.getAllCategories(categories => {
+            if (!document.getElementById('category-select')) return;
+
+            loadCategories(categories);
+
+            document.getElementById('category-select').value =
+                categoryId;
+        });
+    });
 }
 
 function editProfile()
