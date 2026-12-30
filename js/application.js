@@ -1,16 +1,13 @@
 
-function showLoginForm()
-{
+function showLoginForm() {
     templateBuilder.build('login-form', {}, 'login');
 }
 
-function hideModalForm()
-{
+function hideModalForm() {
     templateBuilder.clear('login');
 }
 
-function login()
-{
+function login() {
     const username = document.getElementById("username").value;
     const password = document.getElementById("password").value;
 
@@ -18,30 +15,27 @@ function login()
     hideModalForm()
 }
 
-function showImageDetailForm(product, imageUrl)
-{
+function showImageDetailForm(product, imageUrl) {
     const imageDetail = {
         name: product,
         imageUrl: imageUrl
     };
 
-    templateBuilder.build('image-detail',imageDetail,'login')
+    templateBuilder.build('image-detail', imageDetail, 'login')
 }
 
-function loadHome()
-{
+function loadHome() {
     templateBuilder.build('home', {}, 'main', () => {
         loadHomeCategories();
         loadFeaturedProducts();
     });
 }
 
-function loadHomeCategories()
-{
+function loadHomeCategories() {
     const categoryImages = {
-    "Console Games": "images/branding/console-games.png",
-    "PC Games": "images/branding/pc-games.png",
-    "Gaming Accessories": "images/branding/accessories.png"
+        "Console Games": "images/branding/console-games.png",
+        "PC Games": "images/branding/pc-games.png",
+        "Gaming Accessories": "images/branding/accessories.png"
     };
 
     categoryService.getAllCategories(categories => {
@@ -60,49 +54,110 @@ function loadHomeCategories()
     });
 }
 
-function loadFeaturedProducts()
-{
-    Promise.all([
-        axios.get(`${config.baseUrl}/products`),
-        axios.get('./images/products/photos.json')
-    ])
-    .then(([productResponse, photoResponse]) => {
-        if (!document.getElementById('home-featured')) return;
+async function loadFeaturedProducts() {
+    const container = document.getElementById('home-featured');
 
-        const products = productResponse.data
+    try {
+        const products = await productService.getDisplayData(
+            `${config.baseUrl}/products`
+        );
+
+        const featured = products
             .filter(product => product.featured)
             .slice(0, 4);
 
-        products.forEach(product => {
-            if (!photoResponse.data.includes(product.imageUrl)) {
-                product.imageUrl = "no-image.jpg";
-            }
-        });
+        if (!container?.isConnected) return;
 
-        if (products.length === 0) {
-            document.getElementById('home-featured').textContent =
-                "No featured games available.";
+        if (featured.length === 0) {
+            container.textContent = "No featured games available.";
             return;
         }
 
         templateBuilder.build(
             'product',
-            { products },
-            'home-featured',
-            productService.enableButtons
+            { products: featured },
+            'home-featured'
         );
-    })
-    .catch(() => {
-        const container = document.getElementById('home-featured');
-
-        if (container) {
+    }
+    catch (error) {
+        if (container?.isConnected) {
             container.textContent = "Unable to load featured games.";
         }
-    });
+    }
 }
 
-function loadCatalog(categoryId = 0)
+function addProductToCart(productId)
 {
+    if (!userService.isLoggedIn())
+    {
+        showLoginForm();
+        return;
+    }
+
+    cartService.addToCart(productId);
+}
+
+let productDetailReturn = () => loadCatalog();
+
+function backFromProductDetail()
+{
+    productDetailReturn();
+}
+
+async function showProductDetail(productId)
+{
+    const main = document.getElementById('main');
+
+    const fromHome = document.getElementById('home-featured');
+    const categoryId = productService.filter.cat || 0;
+
+    productDetailReturn = fromHome
+        ? () => loadHome()
+        : () => loadCatalog(categoryId);
+
+    const loading = document.createElement('div');
+
+    loading.className = 'product-detail-page';
+    loading.textContent = "Loading product...";
+
+    main.replaceChildren(loading);
+
+    try
+    {
+        const product = await productService.getDisplayData(
+            `${config.baseUrl}/products/${productId}`
+        );
+
+        if (!loading.isConnected) return;
+
+        templateBuilder.build(
+            'product-detail',
+            product,
+            'main',
+            () => {
+                window.scrollTo(0, 0);
+                main.scrollTop = 0;
+            }
+        );
+    }
+    catch (error)
+    {
+        if (!loading.isConnected) return;
+
+        loading.innerHTML = `
+            <button class="detail-back"
+                    onclick="backFromProductDetail()">
+                ← Back to products
+            </button>
+
+            <p>Unable to load product.</p>
+        `;
+
+        console.error(error);
+    }
+}
+
+function loadCatalog(categoryId = 0) {
     productService.clearCategoryFilter();
     productService.clearMinPriceFilter();
     productService.clearMaxPriceFilter();
@@ -124,13 +179,11 @@ function loadCatalog(categoryId = 0)
     });
 }
 
-function editProfile()
-{
+function editProfile() {
     profileService.loadProfile();
 }
 
-function saveProfile()
-{
+function saveProfile() {
     const firstName = document.getElementById("firstName").value;
     const lastName = document.getElementById("lastName").value;
     const phone = document.getElementById("phone").value;
@@ -154,33 +207,28 @@ function saveProfile()
     profileService.updateProfile(profile);
 }
 
-function showCart()
-{
+function showCart() {
     cartService.loadCartPage();
 }
 
-function clearCart()
-{
+function clearCart() {
     cartService.clearCart();
     cartService.loadCartPage();
 }
 
-function setCategory(control)
-{
+function setCategory(control) {
     productService.addCategoryFilter(control.value);
     productService.search();
 
 }
 
-function setSubcategory(control)
-{
+function setSubcategory(control) {
     productService.addSubcategoryFilter(control.value);
     productService.search();
 
 }
 
-function setMinPrice(control)
-{
+function setMinPrice(control) {
     // const slider = document.getElementById("min-price");
     const label = document.getElementById("min-price-display")
     label.innerText = control.value;
@@ -191,8 +239,7 @@ function setMinPrice(control)
 
 }
 
-function setMaxPrice(control)
-{
+function setMaxPrice(control) {
     // const slider = document.getElementById("min-price");
     const label = document.getElementById("max-price-display")
     label.innerText = control.value;
@@ -203,11 +250,10 @@ function setMaxPrice(control)
 
 }
 
-function closeError(control)
-{
+function closeError(control) {
     setTimeout(() => {
         control.click();
-    },3000);
+    }, 3000);
 }
 
 document.addEventListener('DOMContentLoaded', () => {

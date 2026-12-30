@@ -1,19 +1,37 @@
 {{#products}}
-<div class="product">
-    <div>
-        <h4>{{name}}</h4>
-        <div class="photo">
-            <img src="./images/products/{{imageUrl}}" alt=""
-                onclick="showImageDetailForm(`{{name}}`,'./images/products/{{imageUrl}}')">
-            <h4 class="price">${{price}}</h4>
-        </div>
-        <div>
-            <p>{{description}}</p>
-        </div>
+<article class="product product-card">
+
+    <button type="button"
+        class="product-link"
+        data-product-id="{{productId}}"
+        onclick="showProductDetail(Number(this.dataset.productId))">
+
+        <span class="product-image">
+            <img src="images/products/{{imageUrl}}"
+                 alt="{{name}}">
+        </span>
+
+        <span class="product-name">
+            {{name}}
+        </span>
+
+    </button>
+
+    <p class="product-category">{{categoryName}}</p>
+
+    <div class="product-bottom">
+
+        <span class="product-price">${{priceText}}</span>
+
+        <button type="button"
+                class="product-cart-button"
+                data-product-id="{{productId}}"
+                onclick="addProductToCart(Number(this.dataset.productId))"
+                {{disabledAttribute}}>
+            {{cartLabel}}
+        </button>
 
     </div>
-    <div class="add-button">
-        <button class="btn btn-success" onclick="cartService.addToCart({{productId}})">Add to Cart</button>
-    </div>
-</div>
+
+</article>
 {{/products}}
