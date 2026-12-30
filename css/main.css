@@ -1236,3 +1236,129 @@ a:hover {
     -webkit-appearance: none;
     margin: 0;
 }
+
+/* V4 Checkout */
+
+#checkout-root,
+#profile-page-root {
+    grid-column: 1 / -1;
+    width: 100%;
+}
+
+.checkout-page {
+    padding: 32px 0;
+}
+
+.checkout-page h1 {
+    font-size: 40px;
+    margin: 24px 0;
+}
+
+.checkout-layout {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    align-items: start;
+    gap: 24px;
+}
+
+.checkout-details {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.checkout-panel {
+    padding: 24px;
+    background: var(--surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: 12px;
+}
+
+.checkout-panel h2 {
+    font-size: 22px;
+    margin-bottom: 20px;
+}
+
+.checkout-panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 16px;
+}
+
+.checkout-address {
+    color: var(--text-secondary);
+    line-height: 1.7;
+}
+
+.checkout-address p {
+    margin: 0;
+}
+
+.checkout-item {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 20px 0;
+    border-bottom: 1px solid var(--border-subtle);
+}
+
+.checkout-item:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+}
+
+.checkout-item img {
+    width: 80px;
+    height: 100px;
+    object-fit: contain;
+    background: #F8FAFC;
+    border-radius: 8px;
+}
+
+.checkout-item-info {
+    flex: 1;
+}
+
+.checkout-item-info h3 {
+    font-size: 18px;
+}
+
+.checkout-item-info p {
+    color: var(--text-secondary);
+    margin: 0;
+}
+
+.checkout-warning {
+    color: #FBBF24;
+}
+
+.checkout-disclaimer {
+    font-size: 14px;
+    color: var(--text-secondary);
+    margin: 20px 0;
+}
+
+#profile-page-root {
+    max-width: 760px;
+    margin: 32px auto;
+}
+
+#profile-page-root .filter-box {
+    display: none;
+}
+
+.checkout-panel-header h2 {
+    margin: 0;
+}
+
+.checkout-panel-header .continue-shopping {
+    width: auto;
+    white-space: nowrap;
+    padding: 0;
+}
+
+.checkout-panel-header {
+    align-items: center;
+    margin-bottom: 20px;
+}
