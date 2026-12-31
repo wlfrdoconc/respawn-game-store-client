@@ -149,7 +149,7 @@ class UserService {
 
         templateBuilder.build('session-banner', {}, 'session-banner');
 
-        if (document.getElementById('checkout-page')) openPage();
+        if (document.querySelector('#checkout-page, #orders-page')) openPage();
     }
 
 }

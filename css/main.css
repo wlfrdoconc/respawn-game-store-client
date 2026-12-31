@@ -1841,6 +1841,45 @@ dialog::backdrop {
     overflow-wrap: anywhere;
 }
 
+/* Your orders */
+
+.order + .order {
+    margin-top: 18px;
+}
+
+.order-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 8px 16px;
+    margin-bottom: 18px;
+}
+
+.order-heading h2 {
+    font-size: 26px;
+}
+
+.order-heading p,
+.order-ship {
+    color: var(--muted);
+}
+
+.order-heading div p {
+    margin-top: 8px;
+}
+
+.order-heading strong {
+    margin-left: 6px;
+    color: var(--ink);
+}
+
+.order-ship {
+    padding-top: 16px;
+    border-top: 1px solid var(--line);
+    overflow-wrap: anywhere;
+}
+
 /* Profile */
 
 .profile-intro {

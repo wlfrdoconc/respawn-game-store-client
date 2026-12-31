@@ -1,0 +1,29 @@
+<div class="page-heading">
+    <h1>Your orders</h1>
+    <span>{{count}}</span>
+    <img class="page-knight" src="images/branding/poses/cart.webp" alt="" width="104" height="104">
+</div>
+
+{{#orders}}
+<section class="panel order" aria-labelledby="order-{{orderId}}">
+
+    <div class="order-heading">
+        <div>
+            <h2 id="order-{{orderId}}">Order #{{orderId}}</h2>
+            <p>{{date}}</p>
+        </div>
+        <p>Total <strong class="summary-total">{{total}}</strong></p>
+    </div>
+
+    {{#items}}
+    <div class="placed-item">
+        <span class="thumb"><img src="{{img}}" alt="" loading="lazy" onerror="showNoImage(this)"></span>
+        <span class="placed-name"><a href="#/product/{{productId}}">{{name}}</a><br><span>{{meta}}, quantity {{quantity}}{{#several}} at {{each}} each{{/several}}</span></span>
+        <strong>{{line}}</strong>
+    </div>
+    {{/items}}
+
+    <p class="order-ship">Shipped to {{shipTo}}</p>
+
+</section>
+{{/orders}}

@@ -185,7 +185,9 @@ async function finishSignIn(item, expiredUserId) {
     await cartService.loadCart();
 
     // These pages were waiting for someone to sign in.
-    if (onProfile || document.getElementById('checkout-page')) await openPage();
+    if (onProfile || document.querySelector('#checkout-page, #orders-page')) {
+        await openPage();
+    }
 
     if (item) await cartService.addToCart(item.productId, item.quantity);
 }
