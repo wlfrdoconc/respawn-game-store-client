@@ -41,6 +41,7 @@ function openPage() {
     if (page === 'checkout') return drawCheckout();
     if (page === 'order-placed') return drawOrderPlaced();
     if (page === 'orders') return drawOrders();
+    if (page === 'about') return drawAbout();
     if (page === 'profile') return drawProfile(choices.get('then') === 'checkout');
 
     return drawNotFound();

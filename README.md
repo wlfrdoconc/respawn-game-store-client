@@ -17,6 +17,7 @@ It's a demo store. No payment is collected.
 - **Shop** with a cart that slides in from the side. It's saved to your account, so it's still there the next time you sign in.
 - **Check out** with a saved address. The store blocks accidental double orders and won't let you order more than is in stock.
 - **Look back at past orders** from your profile, newest first, with what you paid at the time.
+- **Read about the project** and who made it, from **About** in the footer.
 - **Use it your way:** it works with a keyboard, fits phone screens, and has a switch for turning animations off.
 
 | Filters | Cart |
