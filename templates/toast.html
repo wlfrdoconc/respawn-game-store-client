@@ -15,6 +15,10 @@
     <button type="button" class="link-button" onclick="hideToast(); showCart()">View cart</button>
     {{/viewCart}}
 
+    {{#undo}}
+    <button type="button" class="link-button" onclick="undoRemove()">Undo</button>
+    {{/undo}}
+
     <button type="button" class="toast-close" onclick="hideToast()" aria-label="Dismiss">×</button>
 
 </div>

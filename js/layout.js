@@ -66,7 +66,7 @@ function hideCategoryTabs() {
 
 let toastTimer;
 
-// toast: { title, name, img, viewCart, bad }
+// toast: { title, name, img, viewCart, undo, bad }
 function showToast(toast) {
     clearTimeout(toastTimer);
 

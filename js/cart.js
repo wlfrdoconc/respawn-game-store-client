@@ -166,7 +166,9 @@ async function renderCartPage() {
     if (page !== cartPage || !page.root.isConnected) return;
 
     if (cartService.cart.items.length === 0) {
-        return showDotMessage(page.root, {
+        const hadFocus = page.root.contains(document.activeElement);
+
+        await showDotMessage(page.root, {
             level: 1,
             image: "dot-empty.webp",
             alt: "Dot alone on an empty shelf",
@@ -183,6 +185,12 @@ async function renderCartPage() {
                 }
             ]
         });
+
+        if (hadFocus) {
+            document.getElementById('main').focus({ preventScroll: true });
+        }
+
+        return;
     }
 
     const { profile, details } = page;
@@ -198,9 +206,6 @@ async function renderCartPage() {
     let why = "";
 
     if (uncertain) why = "";
-    else if (items.some(item => item.soldOut)) {
-        why = "Something here sold out. We can’t take out one item yet, so clear your cart and add the rest again.";
-    }
     else if (hasStockProblem()) {
         why = "Fix the items marked in red, then you can order.";
     }
@@ -243,6 +248,28 @@ function setCartQuantity(productId, quantity) {
 
     if (cartPage) cartPage.failed = cartPage.changed = false;
     cartService.updateQuantity(productId, quantity);
+}
+
+function removeFromCart(productId) {
+    if (orderSubmitting) return;
+
+    if (cartPage) cartPage.failed = cartPage.changed = false;
+    cartService.removeItem(productId);
+}
+
+async function undoRemove() {
+    if (orderSubmitting) return;
+
+    const productId = cartService.removed?.productId;
+
+    hideToast();
+    await cartService.undoRemove();
+
+    // The Undo button is gone, so carry on from the item that came back.
+    if (document.activeElement === document.body) {
+        document.querySelector(`[data-focus-key="remove ${productId}"]`)
+            ?.focus({ preventScroll: true });
+    }
 }
 
 function clearCart() {
@@ -297,6 +324,8 @@ async function placeOrder() {
     const isCurrent = () => session === cartService.sessionVersion;
 
     orderSubmitting = true;
+    cartService.removed = null;
+    hideToast();
     page.failed = page.changed = false;
 
     try {
@@ -305,7 +334,7 @@ async function placeOrder() {
 
         if (!page.root.isConnected || !isCurrent()) return;
 
-        // The API doesn't check stock, so look at the latest numbers first.
+        // Look at the latest stock and prices before sending anything.
         const agreedTo = describeOrder();
 
         try {
@@ -368,8 +397,13 @@ async function placeOrder() {
                 return;
             }
 
-            page.failed = rejected;
             console.error(error);
+
+            // Someone else got there first. The fresh cart marks what's short.
+            if (code === 409 && await cartService.refreshCart()
+                && hasStockProblem()) return;
+
+            page.failed = rejected;
             return;
         }
 

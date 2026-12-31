@@ -12,6 +12,9 @@ class ShoppingCartService {
     sessionVersion = 0;
     pending = null;
 
+    // The last item taken out, for Undo.
+    removed = null;
+
     setCart(data) {
         this.cart = {
             items: Object.values(data.items),
@@ -24,6 +27,7 @@ class ShoppingCartService {
     resetCart() {
         this.sessionVersion++;
         this.pending = null;
+        this.removed = null;
 
         this.cart = {
             items: [],
@@ -105,6 +109,9 @@ class ShoppingCartService {
 
                 this.showError("Your cart didn’t update. Please try again.");
                 console.error(error);
+
+                // Something isn't in the cart any more, so ours is out of date.
+                if (error.response?.status === 404) await this.refreshCart();
             }
             finally {
                 if (session === this.sessionVersion) {
@@ -115,6 +122,27 @@ class ShoppingCartService {
         })();
 
         return this.pending;
+    }
+
+    // Gets the latest cart as part of something else. True if it worked.
+    async refreshCart() {
+        const session = this.sessionVersion;
+
+        try {
+            const response = await axios.get(
+                `${config.baseUrl}/cart`,
+                { headers: userService.getHeaders(), timeout: 15000 }
+            );
+
+            if (session !== this.sessionVersion) return false;
+
+            this.setCart(response.data);
+            return true;
+        }
+        catch (error) {
+            console.error(error);
+            return false;
+        }
     }
 
     loadCart() {
@@ -216,6 +244,52 @@ class ShoppingCartService {
             path: `/products/${productId}`,
             data: { quantity }
         }]);
+    }
+
+    removeItem(productId) {
+        if (this.pending) return;
+
+        const item = this.getItem(productId);
+
+        if (!item) return;
+
+        const { product, quantity } = item;
+
+        return this.requestCart(
+            [{ method: 'delete', path: `/products/${productId}` }],
+            async () => {
+                const removed = this.removed = { productId, quantity };
+                const { name, img } = await this.describe(product);
+
+                if (removed !== this.removed) return;
+
+                showToast({ title: "Removed", name, img, undo: true });
+            }
+        );
+    }
+
+    // Puts the last removed item back, with the quantity it had.
+    async undoRemove() {
+        await this.pending;
+
+        if (!this.removed) return;
+
+        const { productId, quantity } = this.removed;
+        const path = `/products/${productId}`;
+
+        this.removed = null;
+
+        // It may have been added again since, so only fill the gap.
+        const have = this.getQuantity(productId);
+        const requests = [];
+
+        if (have === 0) requests.push({ method: 'post', path, data: {} });
+
+        if (quantity > Math.max(have, 1)) {
+            requests.push({ method: 'put', path, data: { quantity } });
+        }
+
+        if (requests.length > 0) return this.requestCart(requests);
     }
 
     clearCart() {

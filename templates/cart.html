@@ -43,8 +43,8 @@
                 </p>
                 {{/tooMany}}
 
-                {{#canChange}}
                 <div class="cart-row-actions">
+                    {{#canChange}}
                     <div class="stepper">
                         <button type="button" data-product-id="{{productId}}" data-focus-key="less {{productId}}"
                                 onclick="changeCartQuantity(Number(this.dataset.productId), -1)"
@@ -54,9 +54,12 @@
                                 onclick="changeCartQuantity(Number(this.dataset.productId), 1)"
                                 aria-label="One more {{name}}" {{#moreOff}}disabled{{/moreOff}}>+</button>
                     </div>
+                    {{/canChange}}
+                    <button type="button" class="link-button" data-product-id="{{productId}}" data-focus-key="remove {{productId}}"
+                            onclick="removeFromCart(Number(this.dataset.productId))"
+                            aria-label="Remove {{name}}" {{#placing}}disabled{{/placing}}>Remove</button>
                     {{#atLimit}}<span class="cart-meta">That’s all we have.</span>{{/atLimit}}
                 </div>
-                {{/canChange}}
 
             </div>
 
