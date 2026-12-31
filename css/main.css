@@ -2417,6 +2417,11 @@ dialog::backdrop {
 }
 
 @media (max-width: 359px) {
+    .product-row {
+        flex-wrap: wrap;
+        gap: 0 8px;
+    }
+
     .page-heading {
         gap: 8px;
     }
