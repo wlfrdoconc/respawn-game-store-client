@@ -509,19 +509,7 @@ async function placeOrder() {
 const LAST_ORDER_KEY = 'respawn:last-order';
 
 async function saveLastOrder(order, profile) {
-    const lineItems = order.lineItems || [];
-
-    const products = await productService.describe(
-        lineItems.map(item => item.product)
-    );
-
-    const items = lineItems.map(({ quantity, salesPrice, discount }, index) => {
-        const { name, img, meta } = products[index];
-        const total = Number(salesPrice) * quantity *
-            (1 - Number(discount || 0));
-
-        return { name, img, meta, quantity, total, line: formatPrice(total) };
-    });
+    const items = await describeOrderItems(order);
 
     sessionStorage.setItem(LAST_ORDER_KEY, JSON.stringify({
         userId: userService.getCurrentUser().userId,

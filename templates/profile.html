@@ -6,6 +6,9 @@
     <div>
         <h1>Your profile</h1>
         <p class="profile-intro">We ship to this address, so it needs to be complete before you order.</p>
+        {{^returnToCheckout}}
+        <a class="link" href="#/orders">See your orders</a>
+        {{/returnToCheckout}}
     </div>
     <img class="page-knight" src="images/branding/poses/profile.webp" alt="" width="104" height="104">
 </div>
