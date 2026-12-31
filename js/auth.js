@@ -28,7 +28,7 @@ async function showAuthDialog(mode, item, username = "") {
                 ? "Your cart is saved and waiting."
                 : "Your cart and address will be right where you left them.",
         hasItem: Boolean(item),
-        image: item ? item.img : "images/branding/legend-face.webp",
+        image: item ? item.img : "images/branding/poses/account.webp",
         passwordHint: create ? "new-password" : "current-password",
         button: create ? "Create account" : "Sign in"
     });

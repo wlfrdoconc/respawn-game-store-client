@@ -30,6 +30,7 @@ class ProfileService {
         if (!userService.isLoggedIn()) {
             return showMessage(root, {
                 level: 1,
+                knight: "account",
                 title: "Sign in to see your profile.",
                 text: "It’s where we keep your name and address.",
                 actions: [

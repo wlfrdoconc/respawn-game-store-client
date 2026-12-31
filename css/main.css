@@ -126,6 +126,38 @@ dialog:focus {
     white-space: nowrap;
 }
 
+/* The knight, standing on whatever comes below the heading. The margins let him
+   stand taller than the heading without pushing the page down. */
+
+.page-knight {
+    flex: none;
+    width: 104px;
+    height: 104px;
+    margin: -70px 8px -26px auto;
+    object-fit: contain;
+    object-position: 50% 100%;
+    pointer-events: none;
+}
+
+.page-knight + .sort {
+    margin-left: 8px;
+}
+
+.similar-heading {
+    display: flex;
+    align-items: flex-end;
+}
+
+.similar-heading .page-knight {
+    margin-bottom: 0;
+}
+
+/* A message brings its own knight. */
+.page:has(.message) .page-knight,
+.drawer:has(.drawer-message) .drawer-knight {
+    display: none;
+}
+
 .panel {
     padding: 24px;
     border-radius: 16px;
@@ -1011,6 +1043,9 @@ div.product-art {
 }
 
 .message img {
+    flex: none;
+    padding: 14px;
+    object-fit: contain;
     border-radius: 16px;
     background: #D9C9FB;
 }
@@ -1437,6 +1472,7 @@ dialog::backdrop {
 
 .auth-art img {
     width: 100%;
+    height: auto;
 }
 
 .auth-art--item {
@@ -1536,6 +1572,12 @@ dialog::backdrop {
     font-size: 28px;
 }
 
+.drawer-knight {
+    width: auto;
+    height: 72px;
+    margin: -8px 12px -18px auto;
+}
+
 .drawer-contents {
     display: flex;
     flex: 1;
@@ -1565,6 +1607,8 @@ dialog::backdrop {
 
 .drawer-message img {
     margin-bottom: 18px;
+    padding: 14px;
+    object-fit: contain;
     border-radius: 16px;
     background: #D9C9FB;
 }
@@ -1800,7 +1844,7 @@ dialog::backdrop {
 /* Profile */
 
 .profile-intro {
-    margin: 12px 0 22px;
+    margin: 12px 0 0;
     color: var(--muted);
     font-size: 17px;
 }
@@ -2142,7 +2186,8 @@ dialog::backdrop {
     }
 
     .placed > img {
-        display: none;
+        width: min(260px, 70%);
+        margin: 0 auto -20px;
     }
 
     .product-stage {
@@ -2279,9 +2324,38 @@ dialog::backdrop {
         flex-wrap: wrap;
     }
 
-    .sort {
-        flex-basis: 100%;
+    .page-heading > div {
+        flex: 1;
+    }
+
+    .page-knight {
+        width: 84px;
+        height: 84px;
+        margin: -40px 0 -26px auto;
+    }
+
+    /* In the catalog he stands beside the sort box, which leaves him room. */
+    .page-heading:has(.sort) {
+        position: relative;
+    }
+
+    .page-knight:has(+ .sort) {
+        position: absolute;
+        right: 0;
+        bottom: 0;
+    }
+
+    .sort,
+    .page-knight + .sort {
+        flex: 1 1 100%;
+        min-width: 0;
         margin-left: 0;
+        padding-right: 92px;
+    }
+
+    .sort .field {
+        flex: 0 1 210px;
+        min-width: 0;
     }
 
     .catalog-layout {
@@ -2305,8 +2379,8 @@ dialog::backdrop {
     }
 
     .message img {
-        width: 110px;
-        height: 110px;
+        width: 170px;
+        height: 170px;
     }
 
     .product-layout {
@@ -2339,5 +2413,25 @@ dialog::backdrop {
     .drawer-total {
         padding-right: 18px;
         padding-left: 18px;
+    }
+}
+
+@media (max-width: 359px) {
+    .page-heading {
+        gap: 8px;
+    }
+
+    .page-knight {
+        width: 56px;
+        height: 56px;
+        margin-top: -20px;
+    }
+
+    .page-knight + .sort {
+        padding-right: 66px;
+    }
+
+    .page h1 {
+        font-size: 33px;
     }
 }

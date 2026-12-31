@@ -2,8 +2,13 @@
 <a class="link" href="#/checkout">Back to checkout</a>
 {{/returnToCheckout}}
 
-<h1>Your profile</h1>
-<p class="profile-intro">We ship to this address, so it needs to be complete before you order.</p>
+<div class="page-heading">
+    <div>
+        <h1>Your profile</h1>
+        <p class="profile-intro">We ship to this address, so it needs to be complete before you order.</p>
+    </div>
+    <img class="page-knight" src="images/branding/poses/profile.webp" alt="" width="104" height="104">
+</div>
 
 <form id="profile-form" novalidate
       onsubmit="profileService.save(); return false;" oninput="profileService.edited()">

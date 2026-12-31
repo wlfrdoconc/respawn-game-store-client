@@ -87,6 +87,7 @@ async function drawCheckout() {
         return showMessage(root, {
             level: 1,
             role: "status",
+            knight: "checkout",
             title: "Still placing your order.",
             text: "One moment."
         });
@@ -95,6 +96,7 @@ async function drawCheckout() {
     if (!userService.isLoggedIn()) {
         return showMessage(root, {
             level: 1,
+            knight: "account",
             title: "Sign in to check out.",
             text: "Anything you added before is saved to your account.",
             actions: [
@@ -237,6 +239,7 @@ async function renderCheckout() {
 
         await showMessage(page.root, {
             level: 1,
+            knight: "cart-empty",
             title: "Your cart is empty.",
             text: "Pick something good and come back.",
             actions: [
