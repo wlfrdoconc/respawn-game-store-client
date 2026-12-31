@@ -76,17 +76,16 @@ async function drawOrders() {
 async function prepareOrder(order) {
     const items = await describeOrderItems(order);
 
-    const total = items.reduce(
-        (sum, item) => sum + item.total, Number(order.shippingAmount || 0)
-    );
-
     return {
         orderId: order.orderId,
         // Without a time, "2026-12-30" would count as UTC and show as the 29th.
         date: new Date(`${order.date}T00:00`)
             .toLocaleDateString('en-US', { dateStyle: 'long' }),
         items,
-        total: formatTotal(total),
+        subtotal: formatTotal(order.subtotal),
+        tax: formatTotal(order.taxAmount),
+        taxed: Number(order.taxAmount) > 0,
+        total: formatTotal(order.total),
         shipTo: `${order.address}, ${order.city}, ${order.state} ${order.zip}`
     };
 }
@@ -102,13 +101,12 @@ async function describeOrderItems(order) {
     return lineItems.map(({ quantity, salesPrice, discount }, index) => {
         const { productId, name, img, meta } = products[index];
         const each = Number(salesPrice) * (1 - Number(discount || 0));
-        const total = each * quantity;
 
         return {
-            productId, name, img, meta, quantity, total,
+            productId, name, img, meta, quantity,
             several: quantity > 1,
             each: formatPrice(each),
-            line: formatPrice(total)
+            line: formatPrice(each * quantity)
         };
     });
 }

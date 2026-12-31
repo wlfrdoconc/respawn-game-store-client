@@ -19,8 +19,24 @@
 
         <div class="summary-line">
             <span>Subtotal</span>
-            <strong class="summary-total">{{subtotal}}</strong>
+            <span>{{subtotal}}</span>
         </div>
+
+        <div class="summary-line">
+            <span>Estimated tax</span>
+            <span>{{tax}}{{#taxPending}}Working it out…{{/taxPending}}{{#noBill}}<button type="button" class="link" data-focus-key="tax" onclick="retryBill()">Try again</button>{{/noBill}}{{#addressBad}}Needs your address{{/addressBad}}</span>
+        </div>
+
+        {{#noBill}}
+        <p class="cart-problem" role="alert">We couldn’t work out your tax.</p>
+        {{/noBill}}
+
+        {{#total}}
+        <div class="summary-line summary-line--total">
+            <span>Total</span>
+            <strong class="summary-total">{{total}}</strong>
+        </div>
+        {{/total}}
 
         <hr>
 
@@ -35,7 +51,7 @@
 
         {{#addressBad}}
         <p class="summary-missing">{{missingText}} We’ll bring you right back here.</p>
-        <a class="button button--quiet button--full" href="#/profile?then=checkout">Add address</a>
+        <a class="button button--quiet button--full" href="#/profile?then=checkout">{{fixLabel}}</a>
         {{/addressBad}}
 
         <div class="summary-order">

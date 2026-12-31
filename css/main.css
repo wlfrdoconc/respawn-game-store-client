@@ -1743,6 +1743,14 @@ dialog::backdrop {
     font-weight: 600;
 }
 
+.summary-line + .summary-line {
+    margin-top: 6px;
+}
+
+.summary-line .link {
+    min-height: 0;
+}
+
 .summary-total {
     font-size: 27px;
     font-weight: 800;
