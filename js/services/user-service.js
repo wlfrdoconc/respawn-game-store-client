@@ -72,53 +72,35 @@ class UserService {
         });
     }
 
-    register(username, password, confirm) {
+    async register(username, password, confirmPassword) {
         const url = `${config.baseUrl}/register`;
-        const register = {
-            username: username,
-            password: password,
-            confirmPassword: confirm,
-            role: 'USER'
-        };
 
-        axios.post(url, register)
-            .then(response => {
-                console.log(response.data)
-            })
-            .catch(error => {
-
-                const data = {
-                    error: "User registration failed."
-                };
-
-                templateBuilder.append("error", data, "errors")
-            });
+        return axios.post(url, {
+            username,
+            password,
+            confirmPassword,
+            role: "USER"
+        });
     }
 
-    login(username, password) {
+    async login(username, password) {
         const url = `${config.baseUrl}/login`;
-        const login = {
-            username: username,
-            password: password
-        };
 
-        axios.post(url, login)
-            .then(response => {
-                cartService.resetCart();
-                this.saveUser(response.data);
-                this.setHeaderLogin();
+        const response = await axios.post(url, {
+            username,
+            password
+        });
 
-                axios.defaults.headers.common = { 'Authorization': `Bearer ${this.currentUser.token}` }
-                productService.enableButtons();
-                cartService.loadCart();
-            })
-            .catch(error => {
-                const data = {
-                    error: "Login failed."
-                };
+        cartService.resetCart();
 
-                templateBuilder.append("error", data, "errors")
-            })
+        this.saveUser(response.data);
+        this.setHeaderLogin();
+
+        axios.defaults.headers.common.Authorization =
+            `Bearer ${this.currentUser.token}`;
+
+        productService.enableButtons();
+        cartService.loadCart();
     }
 
     logout() {

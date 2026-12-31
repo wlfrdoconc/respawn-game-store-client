@@ -76,11 +76,19 @@ class ProfileService {
 
         if (!root || root.dataset.saving === "true") return;
 
+        const status = document.getElementById('profile-status');
+        const button = document.getElementById('save-profile-button');
+
         const session = cartService.sessionVersion;
+
         const returnToCheckout =
             root.dataset.returnToCheckout === "true";
 
         root.dataset.saving = "true";
+
+        button.disabled = true;
+        button.textContent = "Saving...";
+        status.textContent = "";
 
         try {
             await axios.put(
@@ -92,11 +100,8 @@ class ProfileService {
             if (!root.isConnected ||
                 session !== cartService.sessionVersion) return;
 
-            templateBuilder.append(
-                'message',
-                { message: "Your profile has been updated." },
-                'errors'
-            );
+            status.className = "text-success";
+            status.textContent = "Your profile has been updated.";
 
             if (returnToCheckout) {
                 showCheckout();
@@ -106,14 +111,23 @@ class ProfileService {
             if (!root.isConnected ||
                 session !== cartService.sessionVersion) return;
 
-            templateBuilder.append(
-                'error',
-                { error: "Save profile failed." },
-                'errors'
-            );
+            if ([401, 403].includes(error.response?.status)) {
+                userService.logout();
+                showLoginForm();
+                return;
+            }
+
+            status.className = "text-danger";
+            status.textContent =
+                "Unable to save profile. Please try again.";
         }
         finally {
             root.dataset.saving = "false";
+
+            if (button.isConnected) {
+                button.disabled = false;
+                button.textContent = "Save changes";
+            }
         }
     }
 }
