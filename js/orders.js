@@ -86,7 +86,7 @@ async function prepareOrder(order) {
         tax: formatTotal(order.taxAmount),
         taxed: Number(order.taxAmount) > 0,
         total: formatTotal(order.total),
-        shipTo: `${order.address}, ${order.city}, ${order.state} ${order.zip}`
+        shipTo: `${order.address}, ${describeCity(order)}`
     };
 }
 

@@ -3,32 +3,46 @@
 {{/returnToCheckout}}
 
 <div class="page-heading">
-    <div>
-        <h1>Your profile</h1>
-        <p class="profile-intro">We ship to this address, so it needs to be complete before you order.</p>
-        {{^returnToCheckout}}
-        <a class="link" href="#/orders">See your orders</a>
-        {{/returnToCheckout}}
-    </div>
+    <h1>Your profile</h1>
     <img class="page-knight" src="images/branding/poses/profile.webp" alt="" width="104" height="104">
 </div>
 
 <form id="profile-form" novalidate
       onsubmit="profileService.save(); return false;" oninput="profileService.edited()">
 
-    <div class="profile-fields">
-        {{#fields}}
-        <div class="form-field span-{{span}}">
-            <label for="{{id}}">{{label}}</label>
-            <input class="field" id="{{id}}" type="{{type}}" value="{{value}}"
-                   autocomplete="{{hint}}" maxlength="{{max}}" aria-describedby="{{id}}-error">
-            <span class="field-error" id="{{id}}-error" role="alert"></span>
+    {{#groups}}
+    <fieldset>
+        <legend>{{title}}</legend>
+        <p class="profile-hint">{{hint}}</p>
+
+        <div class="profile-fields">
+            {{#fields}}
+            <div class="form-field span-{{span}}">
+                <label for="{{id}}">{{label}}</label>
+                {{#options.length}}
+                <select class="field" id="{{id}}" autocomplete="{{hint}}" aria-describedby="{{id}}-error">
+                    <option value="">Choose a state</option>
+                    {{#options}}
+                    <option value="{{code}}"{{#selected}} selected{{/selected}}>{{name}}</option>
+                    {{/options}}
+                </select>
+                {{/options.length}}
+                {{^options.length}}
+                <input class="field" id="{{id}}" type="{{type}}" value="{{value}}"
+                       autocomplete="{{hint}}" maxlength="{{max}}" aria-describedby="{{id}}-error">
+                {{/options.length}}
+                <span class="field-error" id="{{id}}-error" role="alert"></span>
+            </div>
+            {{/fields}}
         </div>
-        {{/fields}}
-    </div>
+    </fieldset>
+    {{/groups}}
 
     <div class="profile-actions">
         <button type="submit" class="button" id="save-profile-button">Save changes</button>
+        {{^returnToCheckout}}
+        <a class="button button--quiet" href="#/orders">See your orders</a>
+        {{/returnToCheckout}}
         <strong id="profile-status" role="status"></strong>
     </div>
 

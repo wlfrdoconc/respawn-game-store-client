@@ -6,10 +6,45 @@ const PROFILE_FIELDS = [
     { id: "email", label: "Email", span: 3, hint: "email", max: 200, type: "email" },
     { id: "phone", label: "Phone", span: 3, hint: "tel", max: 20, type: "tel" },
     { id: "address", label: "Street address", span: 6, hint: "street-address", max: 100 },
-    { id: "city", label: "City", span: 3, hint: "address-level2", max: 50 },
-    { id: "state", label: "State", span: 1, hint: "address-level1", max: 50 },
+    { id: "city", label: "City", span: 2, hint: "address-level2", max: 50 },
+    { id: "state", label: "State", span: 2, hint: "address-level1", max: 50 },
     { id: "zip", label: "ZIP code", span: 2, hint: "postal-code", max: 20 }
 ];
+
+// The rest of the fields are the shipping address.
+const CONTACT_FIELDS = ["firstName", "lastName", "email", "phone"];
+
+const STATES = {
+    AL: "Alabama", AK: "Alaska", AZ: "Arizona",
+    AR: "Arkansas", CA: "California", CO: "Colorado",
+    CT: "Connecticut", DE: "Delaware", DC: "District of Columbia",
+    FL: "Florida", GA: "Georgia", HI: "Hawaii",
+    ID: "Idaho", IL: "Illinois", IN: "Indiana",
+    IA: "Iowa", KS: "Kansas", KY: "Kentucky",
+    LA: "Louisiana", ME: "Maine", MD: "Maryland",
+    MA: "Massachusetts", MI: "Michigan", MN: "Minnesota",
+    MS: "Mississippi", MO: "Missouri", MT: "Montana",
+    NE: "Nebraska", NV: "Nevada", NH: "New Hampshire",
+    NJ: "New Jersey", NM: "New Mexico", NY: "New York",
+    NC: "North Carolina", ND: "North Dakota", OH: "Ohio",
+    OK: "Oklahoma", OR: "Oregon", PA: "Pennsylvania",
+    RI: "Rhode Island", SC: "South Carolina", SD: "South Dakota",
+    TN: "Tennessee", TX: "Texas", UT: "Utah",
+    VT: "Vermont", VA: "Virginia", WA: "Washington",
+    WV: "West Virginia", WI: "Wisconsin", WY: "Wyoming",
+    AS: "American Samoa", GU: "Guam", MP: "Northern Mariana Islands",
+    PR: "Puerto Rico", VI: "U.S. Virgin Islands", AA: "Armed Forces Americas",
+    AE: "Armed Forces Europe", AP: "Armed Forces Pacific"
+};
+
+// Older profiles were typed by hand, so "california" and "Ca" both become "CA".
+function findStateCode(text) {
+    const typed = (text || "").trim().toLowerCase();
+
+    return Object.keys(STATES).find(code =>
+        [code, STATES[code]].some(name => name.toLowerCase() === typed)
+    ) || "";
+}
 
 class ProfileService {
 
@@ -58,11 +93,32 @@ class ProfileService {
                 ({ id }) => [id, response.data?.[id] ?? ""]
             ));
 
+            profile.state = findStateCode(profile.state);
+
+            const fields = PROFILE_FIELDS.map(field => ({
+                type: "text", ...field, value: profile[field.id],
+                options: field.id !== "state" ? [] : Object.keys(STATES)
+                    .map(code => ({
+                        code, name: STATES[code], selected: code === profile.state
+                    }))
+            }));
+
+            const isContact = field => CONTACT_FIELDS.includes(field.id);
+
             const html = await templateBuilder.render('profile', {
                 returnToCheckout,
-                fields: PROFILE_FIELDS.map(field => ({
-                    type: "text", ...field, value: profile[field.id]
-                }))
+                groups: [
+                    {
+                        title: "Contact",
+                        hint: "Who the order is for.",
+                        fields: fields.filter(isContact)
+                    },
+                    {
+                        title: "Shipping address",
+                        hint: "Fill in all of it before you order. We use the ZIP code to estimate tax.",
+                        fields: fields.filter(field => !isContact(field))
+                    }
+                ]
             });
 
             if (!isCurrent()) return;

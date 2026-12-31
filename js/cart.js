@@ -170,6 +170,11 @@ function hasValidShipping(profile) {
     });
 }
 
+// "San Jose, CA 95112"
+function describeCity({ city, state, zip }) {
+    return `${city}, ${findStateCode(state) || state} ${zip}`;
+}
+
 function describeMissingAddress(profile) {
     const names = {
         address: "street address", city: "city",
@@ -348,7 +353,7 @@ async function renderCheckout() {
             .filter(Boolean).join(" "),
         address: profile?.address,
         city: profile?.city,
-        state: profile?.state,
+        state: findStateCode(profile?.state) || profile?.state,
         zip: profile?.zip,
         failed: page.failed && !orderSubmitting,
         changed: page.changed,
@@ -607,7 +612,7 @@ async function saveLastOrder(order, profile) {
         shipTo: [
             [profile.firstName, profile.lastName].filter(Boolean).join(" "),
             order.address,
-            `${order.city}, ${order.state} ${order.zip}`
+            describeCity(order)
         ].filter(Boolean).join(", "),
         items,
         subtotal: formatTotal(order.subtotal),
