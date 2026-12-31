@@ -7,12 +7,122 @@ function hideModalForm() {
     templateBuilder.clear('login');
 }
 
-function login() {
-    const username = document.getElementById("username").value;
-    const password = document.getElementById("password").value;
+async function login() {
+    const username =
+        document.getElementById("username").value.trim();
 
-    userService.login(username, password);
-    hideModalForm()
+    const password =
+        document.getElementById("password").value;
+
+    const errorMessage =
+        document.getElementById("login-error");
+
+    const button =
+        document.getElementById("login-button");
+
+    if (button.disabled) return;
+
+    errorMessage.textContent = "";
+    button.disabled = true;
+    button.textContent = "Signing in...";
+
+    try {
+        await userService.login(username, password);
+
+        hideModalForm();
+    }
+    catch (error) {
+        errorMessage.textContent =
+            [401, 403].includes(error.response?.status)
+                ? "Incorrect username or password."
+                : "Unable to sign in. Please try again.";
+    }
+    finally {
+        button.disabled = false;
+        button.textContent = "Sign in";
+    }
+}
+
+function togglePasswordVisibility() {
+    const password = document.getElementById("password");
+
+    password.type = password.type === "password"
+        ? "text"
+        : "password";
+}
+
+function showRegisterForm() {
+    templateBuilder.build('register-form', {}, 'login');
+}
+
+function toggleRegisterPassword(visible) {
+    const type = visible ? "text" : "password";
+
+    document.getElementById("register-password").type = type;
+    document.getElementById("confirm-password").type = type;
+}
+
+async function registerAccount() {
+    const username =
+        document.getElementById("register-username").value.trim();
+
+    const password =
+        document.getElementById("register-password").value;
+
+    const confirmPassword =
+        document.getElementById("confirm-password").value;
+
+    const status =
+        document.getElementById("register-status");
+
+    const button =
+        document.getElementById("register-button");
+
+    if (button.disabled) return;
+
+    status.className = "text-danger";
+
+    if (!username || !password || !confirmPassword) {
+        status.textContent = "Please complete all fields.";
+        return;
+    }
+
+    if (password !== confirmPassword) {
+        status.textContent = "Passwords do not match.";
+        return;
+    }
+
+    button.disabled = true;
+    button.textContent = "Creating account...";
+    status.textContent = "";
+
+    let registered = false;
+
+    try {
+        await userService.register(
+            username,
+            password,
+            confirmPassword
+        );
+
+        registered = true;
+
+        status.className = "text-success";
+        status.textContent =
+            "Account created successfully. You can now sign in.";
+
+        button.textContent = "Account created";
+    }
+    catch (error) {
+        status.textContent =
+            "Registration failed. Check your information or try another username.";
+    }
+    finally {
+        if (!registered) {
+            button.disabled = false;
+            button.textContent = "Create account";
+        }
+    }
 }
 
 function showImageDetailForm(product, imageUrl) {

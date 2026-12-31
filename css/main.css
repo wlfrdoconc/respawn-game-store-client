@@ -1419,3 +1419,79 @@ a:hover {
 .order-confirmation .checkout-button {
     width: 100%;
 }
+
+/* V4 Profile */
+
+.v4-profile {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 48px 24px;
+}
+
+.v4-profile h1 {
+    font-size: 36px;
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+
+.profile-description {
+    color: #9ca3af;
+    margin-bottom: 32px;
+}
+
+.profile-panel {
+    background: #1c1c2a;
+    border: 1px solid #30303e;
+    border-radius: 12px;
+    padding: 28px;
+    margin-bottom: 24px;
+}
+
+.profile-panel h2 {
+    font-size: 22px;
+    font-weight: 600;
+    margin-bottom: 24px;
+}
+
+.profile-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+}
+
+.profile-grid label {
+    display: block;
+    margin-bottom: 8px;
+    color: #d1d5db;
+}
+
+.profile-grid .form-control {
+    min-height: 48px;
+    background: #14141c;
+    color: #f9fafb;
+    border: 1px solid #3f3f50;
+    border-radius: 8px;
+}
+
+.profile-grid .form-control:focus {
+    border-color: #8b5cf6;
+}
+
+.profile-full-width {
+    grid-column: 1 / -1;
+}
+
+.profile-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+}
+
+.profile-actions p {
+    margin: 0;
+}
+
+.profile-actions .btn {
+    padding: 12px 28px;
+}

@@ -1,0 +1,89 @@
+<div id="register-form" class="modal">
+    <div class="modal-dialog">
+
+        <form class="modal-content"
+              onsubmit="registerAccount(); return false;">
+
+            <div class="modal-header">
+                <h5 class="modal-title">Create an account</h5>
+
+                <button type="button"
+                        class="btn-close"
+                        onclick="hideModalForm()"
+                        aria-label="Close">
+                </button>
+            </div>
+
+            <div class="modal-body">
+
+                <div class="mb-3">
+                    <label for="register-username" class="form-label">
+                        Username
+                    </label>
+
+                    <input type="text"
+                           id="register-username"
+                           class="form-control"
+                           autocomplete="username"
+                           required>
+                </div>
+
+                <div class="mb-3">
+                    <label for="register-password" class="form-label">
+                        Password
+                    </label>
+
+                    <input type="password"
+                           id="register-password"
+                           class="form-control"
+                           autocomplete="new-password"
+                           required>
+                </div>
+
+                <div class="mb-3">
+                    <label for="confirm-password" class="form-label">
+                        Confirm password
+                    </label>
+
+                    <input type="password"
+                           id="confirm-password"
+                           class="form-control"
+                           autocomplete="new-password"
+                           required>
+                </div>
+
+                <div class="form-check mb-3">
+                    <input type="checkbox"
+                           class="form-check-input"
+                           id="show-register-password"
+                           onchange="toggleRegisterPassword(this.checked)">
+
+                    <label for="show-register-password">
+                        Show passwords
+                    </label>
+                </div>
+
+                <p id="register-status" role="status"></p>
+
+            </div>
+
+            <div class="modal-footer">
+
+                <button type="button"
+                        class="btn btn-secondary"
+                        onclick="showLoginForm()">
+                    Back to sign in
+                </button>
+
+                <button type="submit"
+                        id="register-button"
+                        class="btn btn-primary">
+                    Create account
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+</div>
