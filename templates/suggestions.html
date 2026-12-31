@@ -1,0 +1,18 @@
+<p class="visually-hidden" role="status">{{total}} found. Use the down arrow to pick one.</p>
+
+{{#products}}
+<button type="button" class="suggestion"
+        data-product-id="{{productId}}"
+        onclick="showProductDetail(Number(this.dataset.productId))">
+    <span class="thumb"><img src="{{img}}" alt="" onerror="showBlankCover(this)"></span>
+    <span class="suggestion-text">
+        <strong>{{name}}</strong>
+        <span>{{meta}}</span>
+    </span>
+    <span class="suggestion-price">{{cost}}</span>
+</button>
+{{/products}}
+
+{{#hasMore}}
+<button type="submit" class="link-button">See all {{total}} results</button>
+{{/hasMore}}

@@ -1,43 +1,74 @@
-<div class="store-home">
+{{#hasSlides}}
+<section class="hero" id="hero" aria-label="Featured games">
 
-    <section class="hero">
+    <div class="hero-scenes"><img id="hero-image" class="hero-image" alt=""></div>
 
-        <div class="hero-copy">
-            <h1>Great games<br>never get old.</h1>
-
-            <p>From cartridges to the latest releases.</p>
-
-            <button class="btn btn-primary"
-                    onclick="loadCatalog()">
-                Shop games
-            </button>
-        </div>
-
-        <div class="hero-art">
-             <img src="images/branding/hero.png"
-                alt="Retro and modern gaming hardware">
-        </div>
-
-    </section>
-
-    <section class="home-section">
-    <h2>Shop by category</h2>
-    <div id="home-categories" class="category-grid">
-        <p>Loading categories...</p>
+    <div class="hero-copy">
+        <p class="hero-meta" id="hero-meta"></p>
+        <h1 id="hero-title"></h1>
+        <p class="hero-line" id="hero-line"></p>
+        <p class="hero-price" id="hero-price"></p>
+        <button type="button" class="button hero-button" onclick="openHeroProduct()">Take a look</button>
+        <button type="button" class="link-button" id="hero-more" onclick="openHeroConsole()"></button>
     </div>
-</section>
 
-<section class="home-section">
+    {{#hasYears}}
+    <div class="year-picker" role="group" aria-label="Pick a year">
+        <button type="button" class="year-arrow" onclick="showHeroSlide(heroIndex - 1, true)" aria-label="Earlier">
+            {{> icon-left}}
+        </button>
+        {{#slides}}
+        <button type="button" class="year-button" data-slide="{{index}}"
+                aria-label="{{year}}: {{title}}"
+                onclick="showHeroSlide(Number(this.dataset.slide), true)">{{year}}</button>
+        {{/slides}}
+        <button type="button" class="year-arrow year-pause" onclick="toggleHeroPause(this)" aria-label="Pause the slideshow">
+            {{> icon-pause}}{{> icon-play}}
+        </button>
+        <button type="button" class="year-arrow" onclick="showHeroSlide(heroIndex + 1, true)" aria-label="Later">
+            {{> icon-right}}
+        </button>
+    </div>
+    {{/hasYears}}
+
+</section>
+{{/hasSlides}}
+
+{{#hasTiles}}
+<section class="console-tiles" aria-label="Shop by console">
+    {{#tiles}}
+    <button type="button" class="console-tile" data-console="{{console}}"
+            onclick="loadConsole(this.dataset.console)">
+        <span class="console-tile-art"><img src="images/v5/{{image}}" alt=""></span>
+        <span class="console-tile-name">{{console}}</span>
+    </button>
+    {{/tiles}}
+</section>
+{{/hasTiles}}
+
+{{#retroId}}
+<button type="button" class="retro-shelf" data-category-id="{{retroId}}"
+        onclick="loadCatalog(Number(this.dataset.categoryId))"
+        aria-label="Shop all retro games">
+    <img src="images/v5/wall.webp" alt="">
+</button>
+{{/retroId}}
+
+{{#rows}}
+<section class="section {{theme}}">
+
     <div class="section-heading">
-        <h2>Featured games</h2>
-        <a href="#" onclick="loadCatalog(); return false;">
-            View all games →
-        </a>
+        <div>
+            <h2>{{title}}</h2>
+            <p>{{line}}</p>
+        </div>
+        <button type="button" class="link-button" data-category-id="{{categoryId}}"
+                onclick="loadCatalog(Number(this.dataset.categoryId))">{{allLabel}}</button>
     </div>
 
-    <div id="home-featured" class="featured-grid">
-        <p>Loading games...</p>
+    <div class="product-grid product-grid--{{columns}}">
+        {{> product}}
     </div>
+
 </section>
-
-</div>
+{{/rows}}

@@ -1,88 +1,64 @@
-<div class="filter-box">
+<div class="page">
 
-    <h3>Browse games</h3>
+    <div class="page-heading">
+        <h1 tabindex="-1">{{title}}</h1>
+        <span data-part="total" role="status"></span>
 
-    <form class="catalog-search"
-          onsubmit="searchByTitle(); return false;">
-
-        <label for="title-search">Search</label>
-
-        <input type="search"
-               id="title-search"
-               class="form-control"
-               placeholder="Search games...">
-
-        <button type="submit" class="btn btn-primary">
-            Search
-        </button>
-
-    </form>
-
-    <div class="form-floating mb-3">
-        <select id="category-select"
-                class="form-select"
-                onchange="setCategory(this)">
-            <option value="0">Show All</option>
-        </select>
-        <label for="category-select">Category</label>
-    </div>
-
-    <div>
-        <label for="min-price" class="form-label">
-            Minimum Price: $<span id="min-price-display">0</span>
+        <label class="sort" data-part="sort">
+            Sort
+            <select class="field" onchange="setSort(this.value)">
+                <option value="featured">Featured</option>
+                <option value="up">Price: low to high</option>
+                <option value="down">Price: high to low</option>
+                <option value="old">Oldest first</option>
+                <option value="az">A to Z</option>
+            </select>
         </label>
-
-        <input type="range"
-               class="form-range"
-               id="min-price"
-               min="0"
-               max="200"
-               value="0"
-               onchange="setMinPrice(this)">
     </div>
 
-    <div>
-        <label for="max-price" class="form-label">
-            Maximum Price: <span id="max-price-display">Any</span>
-        </label>
+    <div class="catalog-layout">
 
-        <input type="range"
-               class="form-range"
-               id="max-price"
-               min="0"
-               max="200"
-               value="200"
-               onchange="setMaxPrice(this)">
+        <aside class="filters" data-part="sidebar" aria-label="Filters">
+
+            <fieldset data-part="consoles">
+                <legend>Console or gear</legend>
+                <div data-part="consoles-list"></div>
+            </fieldset>
+
+            <fieldset>
+                <legend>Price</legend>
+                <div class="price-fields">
+                    <input class="field" data-part="min" inputmode="decimal"
+                           aria-label="Lowest price" placeholder="$ from"
+                           autocomplete="off" oninput="setPriceFilter(this)">
+                    <input class="field" data-part="max" inputmode="decimal"
+                           aria-label="Highest price" placeholder="$ to"
+                           autocomplete="off" oninput="setPriceFilter(this)">
+                </div>
+                <p class="field-error" data-part="price-error" role="alert" hidden>
+                    The first price is higher than the second, so we’re ignoring both.
+                    <button type="button" class="link-button" onclick="swapPrices()">Swap them?</button>
+                </p>
+            </fieldset>
+
+            <label class="check check--single">
+                <input type="checkbox" data-part="in-stock"
+                       onchange="setFilters({ inStock: this.checked })">
+                <span>Only what’s in stock</span>
+            </label>
+
+            <fieldset data-part="genres">
+                <legend>Type</legend>
+                <div data-part="genres-list"></div>
+            </fieldset>
+
+        </aside>
+
+        <div class="catalog-main">
+            <div class="chips" data-part="chips" hidden></div>
+            <div data-part="results"></div>
+        </div>
+
     </div>
-
-    <div class="form-floating mb-3">
-        <select id="subcategory-select"
-                class="form-select"
-                onchange="setSubcategory(this)">
-
-            <option value="">Show All</option>
-            <option>Action</option>
-            <option>Adventure</option>
-            <option>RPG</option>
-            <option>Sports</option>
-            <option>Racing</option>
-            <option>Shooter</option>
-            <option>Fighting</option>
-            <option>Strategy</option>
-            <option>Simulation</option>
-            <option>Puzzle</option>
-
-        </select>
-
-        <label for="subcategory-select">Genre</label>
-    </div>
-
-    <button type="button"
-            class="clear-filters"
-            onclick="clearFilters()">
-        Clear filters
-    </button>
 
 </div>
-
-<div id="content" class="content"></div>

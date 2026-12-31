@@ -1,217 +1,128 @@
 let productService;
 
-class ProductService {
+// Empty files, or photos of a different product. Use the blank cover instead.
+const UNUSABLE_PHOTOS = [
+    "no-image.jpg", "gta-5.jpg", "valorant.jpg",
+    "gears-5.jpg", "baldurs-gate-3.jpg", "total-war-wh3.jpg",
+    "elgato-streamdeck.jpg", "gaming-chair.jpg", "gaming-desk.jpg"
+];
 
-    photos = [];
-
-    titleSearch = "";
-    searchVersion = 0;
-
-    filter = {
-        cat: undefined,
-        minPrice: undefined,
-        maxPrice: undefined,
-        subCategory: undefined,
-        queryString: () => {
-            let qs = "";
-            if (this.filter.cat) { qs = `cat=${this.filter.cat}`; }
-            if (this.filter.minPrice) {
-                const minP = `minPrice=${this.filter.minPrice}`;
-                if (qs.length > 0) { qs += `&${minP}`; }
-                else { qs = minP; }
-            }
-            if (this.filter.maxPrice != undefined) {
-                const maxP = `maxPrice=${this.filter.maxPrice}`;
-                if (qs.length > 0) { qs += `&${maxP}`; }
-                else { qs = maxP; }
-            }
-            if (this.filter.subCategory) {
-                const sub = `subCategory=${this.filter.subCategory}`;
-                if (qs.length > 0) { qs += `&${sub}`; }
-                else { qs = sub; }
-            }
-
-            return qs.length > 0 ? `?${qs}` : "";
-        }
-    }
-
-    constructor() {
-
-        //load list of photos into memory
-        axios.get("./images/products/photos.json")
-            .then(response => {
-                this.photos = response.data;
-            });
-    }
-
-    hasPhoto(photo) {
-        return this.photos.filter(p => p == photo).length > 0;
-    }
-
-    addCategoryFilter(cat) {
-        if (cat == 0) this.clearCategoryFilter();
-        else this.filter.cat = cat;
-    }
-    addMinPriceFilter(price) {
-        if (price == 0 || price == "") this.clearMinPriceFilter();
-        else this.filter.minPrice = price;
-    }
-    addMaxPriceFilter(price) {
-        if (price === "" || price == null) {
-            this.clearMaxPriceFilter();
-        }
-        else {
-            this.filter.maxPrice = price;
-        }
-    }
-    addSubcategoryFilter(subCategory) {
-        if (subCategory == "") this.clearSubcategoryFilter();
-        else this.filter.subCategory = subCategory;
-    }
-
-    clearCategoryFilter() {
-        this.filter.cat = undefined;
-    }
-    clearMinPriceFilter() {
-        this.filter.minPrice = undefined;
-    }
-    clearMaxPriceFilter() {
-        this.filter.maxPrice = undefined;
-    }
-    clearSubcategoryFilter() {
-        this.filter.subCategory = undefined;
-    }
-
-    async getDisplayData(url) {
-        const [response, categories, photos] = await Promise.all([
-            axios.get(url),
-            axios.get(`${config.baseUrl}/categories`),
-            axios.get('./images/products/photos.json')
-        ]);
-
-        const prepare = product => ({
-            ...product,
-
-            categoryName: categories.data.find(category =>
-                category.categoryId === product.categoryId
-            )?.name || "",
-
-            priceText: Number(product.price).toFixed(2),
-
-            imageUrl: photos.data.includes(product.imageUrl)
-                ? product.imageUrl
-                : "no-image.jpg",
-
-            cartLabel: product.stock <= 0
-                ? "Out of stock"
-                : "Add to cart",
-
-            disabledAttribute: product.stock <= 0
-                ? "disabled"
-                : ""
-        });
-
-        return Array.isArray(response.data)
-            ? response.data.map(prepare)
-            : prepare(response.data);
-
-    }
-
-    async search() {
-        const container = document.getElementById('content');
-
-        if (!container) return;
-
-        const version = ++this.searchVersion;
-
-        container.innerHTML = `
-        <div class="catalog-status">
-            Loading products...
-        </div>
-    `;
-
-        try {
-            const url =
-                `${config.baseUrl}/products${this.filter.queryString()}`;
-
-            const [allProducts, template] = await Promise.all([
-                this.getDisplayData(url),
-                axios.get('templates/product.html')
-            ]);
-
-            const query = this.titleSearch.trim().toLowerCase();
-
-            const products = allProducts.filter(product =>
-                product.name.toLowerCase().includes(query)
-            );
-
-            if (!container.isConnected ||
-                version !== this.searchVersion) return;
-
-            if (products.length === 0) {
-                container.innerHTML = `
-                <div class="catalog-status">
-                    <h3>No products found</h3>
-                    <p>Try changing your search or filters.</p>
-
-                    <button class="btn btn-primary"
-                            onclick="clearFilters()">
-                        Clear filters
-                    </button>
-                </div>
-            `;
-
-                return;
-            }
-
-            container.innerHTML = Mustache.render(
-                template.data,
-                { products }
-            );
-
-            this.enableButtons();
-        }
-        catch (error) {
-            if (!container.isConnected ||
-                version !== this.searchVersion) return;
-
-            container.innerHTML = `
-            <div class="catalog-status">
-                <h3>Unable to load products</h3>
-
-                <button class="btn btn-primary"
-                        onclick="productService.search()">
-                    Try again
-                </button>
-            </div>
-        `;
-
-            console.error(error);
-        }
-    }
-
-    enableButtons() {
-        const buttons = [...document.querySelectorAll(".add-button")];
-
-        if (userService.isLoggedIn()) {
-            buttons.forEach(button => {
-                button.classList.remove("invisible")
-            });
-        }
-        else {
-            buttons.forEach(button => {
-                button.classList.add("invisible")
-            });
-        }
-    }
-
+// For sums, where "Free" would read oddly.
+function formatTotal(amount) {
+    return `$${Number(amount).toLocaleString('en-US', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+    })}`;
 }
 
+function formatPrice(price) {
+    return Number(price) === 0 ? "Free" : formatTotal(price);
+}
 
+class ProductService {
 
+    // The last answer from getStore(), for things like search suggestions.
+    store = null;
 
+    // Console, year and new image for each product, keyed by exact name.
+    // The store still works without it, so a failure is only logged.
+    loadDetails() {
+        this.detailsRequest ??= axios
+            .get('js/data/product-details.json')
+            .then(response => response.data)
+            .catch(error => {
+                console.error(error);
+                this.detailsRequest = null;
+                return {};
+            });
+
+        return this.detailsRequest;
+    }
+
+    getImage(product, details) {
+        const image = details[product.name]?.image;
+
+        if (image) {
+            return { img: `images/v5/${image}`, isPhoto: false, isBlank: false };
+        }
+
+        if (!product.imageUrl || UNUSABLE_PHOTOS.includes(product.imageUrl)) {
+            return { img: 'images/v5/blank.webp', isPhoto: false, isBlank: true };
+        }
+
+        return {
+            img: `images/products/${encodeURIComponent(product.imageUrl)}`,
+            isPhoto: true,
+            isBlank: false
+        };
+    }
+
+    // Adds everything a product card shows to a product from the API.
+    prepare(product, categories, details) {
+        const { console: madeFor = "", year = null } =
+            details[product.name] || {};
+
+        const categoryName = categories.find(category =>
+            category.categoryId === product.categoryId
+        )?.name || "";
+
+        const stock = Number(product.stock);
+        const out = stock <= 0;
+        const low = !out && stock < 5;
+
+        return {
+            ...product,
+            ...this.getImage(product, details),
+
+            price: Number(product.price),
+            stock,
+
+            categoryName,
+            console: madeFor,
+            year,
+
+            meta: [madeFor || categoryName, year].filter(Boolean).join(", "),
+            cost: formatPrice(product.price),
+
+            out,
+            low,
+            buy: !out,
+            note: out
+                ? "Out of stock"
+                : low ? `Only ${stock} left` : "In stock"
+        };
+    }
+
+    // Every product and category, freshly loaded.
+    async getStore() {
+        const [products, categories, details] = await Promise.all([
+            axios.get(`${config.baseUrl}/products`),
+            axios.get(`${config.baseUrl}/categories`),
+            this.loadDetails()
+        ]);
+
+        // Same order as the tabs: retro, console, PC, then accessories.
+        const place = product => {
+            const index = STORE_TABS.findIndex(
+                tab => tab.category === product.categoryName
+            );
+
+            return index === -1 ? STORE_TABS.length : index;
+        };
+
+        this.store = {
+            categories: categories.data,
+            products: products.data
+                .map(product =>
+                    this.prepare(product, categories.data, details)
+                )
+                .sort((a, b) => place(a) - place(b))
+        };
+
+        return this.store;
+    }
+}
 
 document.addEventListener('DOMContentLoaded', () => {
     productService = new ProductService();
-
 });

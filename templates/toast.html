@@ -1,0 +1,20 @@
+<div class="toast-card{{#bad}} toast-card--bad{{/bad}}">
+
+    {{#img}}
+    <span class="toast-image">
+        <img src="{{img}}" alt="" onerror="showBlankCover(this)">
+    </span>
+    {{/img}}
+
+    <div class="toast-text">
+        <strong>{{title}}</strong>
+        {{#name}}<div class="clamp-2">{{name}}</div>{{/name}}
+    </div>
+
+    {{#viewCart}}
+    <button type="button" class="link-button" onclick="hideToast(); showCart()">View cart</button>
+    {{/viewCart}}
+
+    <button type="button" class="toast-close" onclick="hideToast()" aria-label="Dismiss">×</button>
+
+</div>

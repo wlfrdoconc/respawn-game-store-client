@@ -1,44 +1,70 @@
-<section class="product-detail-page">
+<nav class="breadcrumbs" aria-label="Breadcrumbs">
+    <button type="button" class="link-button" data-category-id="{{categoryId}}"
+            onclick="loadCatalog(Number(this.dataset.categoryId))">{{categoryLabel}}</button>
+    {{#showConsole}}
+    <span aria-hidden="true">/</span>
+    <button type="button" class="link-button" data-console="{{console}}"
+            onclick="loadConsole(this.dataset.console)">{{console}}</button>
+    {{/showConsole}}
+</nav>
 
-    <button type="button"
-            class="detail-back"
-            onclick="backFromProductDetail()">
-        ← Back to products
-    </button>
+<div class="product-layout">
 
-    <div class="product-detail-grid">
+    <div class="product-stage{{#isPhoto}} product-art--photo{{/isPhoto}}{{#isBlank}} is-blank{{/isBlank}}{{#out}} is-out{{/out}}"
+         onmousemove="tiltPhoto(event)" onmouseleave="straightenPhoto(event)">
+        <img src="{{img}}" alt="{{name}}" onerror="showBlankCover(this)">
+        <span class="no-photo">We’re still taking this one’s photo.</span>
+    </div>
 
-        <div class="detail-image">
-            <img src="images/products/{{imageUrl}}"
-                 alt="{{name}}">
+    <div class="product-info">
+
+        <p class="product-info-meta">{{meta}}</p>
+        <h1>{{name}}</h1>
+        <p class="product-info-text">{{description}}</p>
+
+        <div class="product-info-price">
+            <span>{{cost}}</span>
+            <strong class="stock-note{{#low}} stock-note--low{{/low}}{{#out}} stock-note--out{{/out}}">{{note}}</strong>
         </div>
 
-        <div class="detail-info">
-
-            <p class="detail-category">{{categoryName}}</p>
-
-            <h1>{{name}}</h1>
-
-            <p class="detail-price">${{priceText}}</p>
-
-            <p class="detail-description">
-                {{description}}
-            </p>
-
-            <p class="detail-stock">
-                Available stock: {{stock}}
-            </p>
-
-            <button type="button"
-                    class="btn btn-primary"
-                    data-product-id="{{productId}}"
-                    onclick="addProductToCart(Number(this.dataset.productId))"
-                    {{disabledAttribute}}>
-                {{cartLabel}}
-            </button>
-
+        {{#buy}}
+        <div class="buy" data-part="buy">
+            <div class="stepper">
+                <button type="button" data-part="less" onclick="changeProductQuantity(-1)" aria-label="One less">−</button>
+                <strong data-part="quantity" aria-live="polite">1</strong>
+                <button type="button" data-part="more" onclick="changeProductQuantity(1)" aria-label="One more">+</button>
+            </div>
+            <button type="button" class="button" data-part="add" onclick="addProductFromPage()">Add to cart</button>
         </div>
+
+        <div class="buy-full" data-part="full" hidden>
+            <strong data-part="full-text"></strong>
+            <button type="button" class="button" onclick="showCart()">Go to cart</button>
+        </div>
+        {{/buy}}
+
+        {{#out}}
+        <button type="button" class="button button--full" disabled>Out of stock</button>
+        {{#console}}
+        <button type="button" class="link-button" data-console="{{console}}"
+                onclick="loadConsole(this.dataset.console)">See what else we have for {{console}}</button>
+        {{/console}}
+        {{/out}}
+
+        <dl class="facts">
+            {{#console}}<dt>Made for</dt><dd>{{console}}</dd>{{/console}}
+            {{#subCategory}}<dt>Type</dt><dd>{{subCategory}}</dd>{{/subCategory}}
+        </dl>
 
     </div>
 
+</div>
+
+{{#hasSimilar}}
+<section class="similar">
+    <h2>{{similarTitle}}</h2>
+    <div class="product-grid product-grid--4">
+        {{> product}}
+    </div>
 </section>
+{{/hasSimilar}}

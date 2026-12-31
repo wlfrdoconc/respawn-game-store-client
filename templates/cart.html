@@ -1,107 +1,125 @@
-<section class="v4-cart">
+<div class="page-heading">
+    <h1>Your cart</h1>
+    <span>{{count}}</span>
+</div>
 
-  <div class="v4-cart-header">
-    <h1>Shopping cart</h1>
+<div class="cart-layout">
 
-    {{#showClearCart}}
-    <button type="button" class="cart-clear" onclick="clearCart()">
-      Clear cart
-    </button>
-    {{/showClearCart}}
-  </div>
+    <div>
+        {{#items}}
+        <article class="cart-row">
 
-  {{#hasItems}}
-
-  <div class="cart-layout">
-
-    <div class="cart-products">
-
-      {{#items}}
-      <article class="cart-row">
-
-        <div class="cart-image">
-          <img src="images/products/{{imageUrl}}" alt="{{name}}">
-        </div>
-
-        <div class="cart-product-info">
-          <h3>{{name}}</h3>
-
-          <p class="cart-unit-price">
-            ${{priceText}} each
-          </p>
-
-          <div class="cart-quantity">
-
-            <button type="button" aria-label="Decrease quantity of {{name}}" data-product-id="{{productId}}"
-              onclick="cartService.changeQuantity(Number(this.dataset.productId), -1)">
-              −
+            <button type="button" class="cart-art{{#isPhoto}} product-art--photo{{/isPhoto}}{{#soldOut}} is-out{{/soldOut}}"
+                    data-product-id="{{productId}}" tabindex="-1" aria-hidden="true"
+                    onclick="showProductDetail(Number(this.dataset.productId))">
+                <img src="{{img}}" alt="" onerror="showBlankCover(this)">
             </button>
 
-            <input type="number" min="1" step="1" value="{{quantity}}" aria-label="Quantity of {{name}}"
-              data-product-id="{{productId}}"
-              onchange="cartService.updateQuantity(Number(this.dataset.productId), Number(this.value))">
+            <div class="cart-row-body">
 
-            <button type="button" aria-label="Increase quantity of {{name}}" data-product-id="{{productId}}"
-              onclick="cartService.changeQuantity(Number(this.dataset.productId), 1)">
-              +
-            </button>
+                <div class="cart-row-top">
+                    <div>
+                        <h2 class="cart-name">
+                            <button type="button" data-product-id="{{productId}}"
+                                    onclick="showProductDetail(Number(this.dataset.productId))">{{name}}</button>
+                        </h2>
+                        <div class="cart-meta">{{meta}}</div>
+                    </div>
+                    <div class="cart-price">
+                        <strong>{{line}}</strong>
+                        <div class="cart-meta">{{each}}</div>
+                    </div>
+                </div>
 
-          </div>
+                {{#soldOut}}
+                <p class="cart-problem" role="alert">This sold out after you added it.</p>
+                {{/soldOut}}
+
+                {{#tooMany}}
+                <p class="cart-problem" role="alert">You asked for {{quantity}}, but only {{left}} left.
+                    <button type="button" class="link-button"
+                            data-product-id="{{productId}}" data-quantity="{{stock}}"
+                            onclick="setCartQuantity(Number(this.dataset.productId), Number(this.dataset.quantity))">Change to {{stock}}</button>
+                </p>
+                {{/tooMany}}
+
+                {{#canChange}}
+                <div class="cart-row-actions">
+                    <div class="stepper">
+                        <button type="button" data-product-id="{{productId}}" data-focus-key="less {{productId}}"
+                                onclick="changeCartQuantity(Number(this.dataset.productId), -1)"
+                                aria-label="One less {{name}}" {{#lessOff}}disabled{{/lessOff}}>−</button>
+                        <strong aria-label="Quantity {{quantity}}">{{quantity}}</strong>
+                        <button type="button" data-product-id="{{productId}}" data-focus-key="more {{productId}}"
+                                onclick="changeCartQuantity(Number(this.dataset.productId), 1)"
+                                aria-label="One more {{name}}" {{#moreOff}}disabled{{/moreOff}}>+</button>
+                    </div>
+                    {{#atLimit}}<span class="cart-meta">That’s all we have.</span>{{/atLimit}}
+                </div>
+                {{/canChange}}
+
+            </div>
+
+        </article>
+        {{/items}}
+
+        <div class="cart-links">
+            <button type="button" class="link-button" onclick="loadCatalog()">Keep shopping</button>
+            <button type="button" class="text-button text-button--quiet" onclick="clearCart()" {{#placing}}disabled{{/placing}}>Clear cart</button>
         </div>
-
-        <strong class="cart-line-total">
-          ${{lineTotal}}
-        </strong>
-
-      </article>
-      {{/items}}
-
     </div>
 
-    <aside class="cart-summary">
+    <aside class="summary" aria-label="Your order">
 
-      <h2>Order summary</h2>
+        <div class="summary-line">
+            <strong>Subtotal</strong>
+            <span class="summary-total">{{subtotal}}</span>
+        </div>
 
-      <div class="summary-row">
-        <span>Items</span>
-        <span>{{itemCount}}</span>
-      </div>
+        <hr>
 
-      <div class="summary-row summary-total">
-        <span>Subtotal</span>
-        <strong>${{subtotal}}</strong>
-      </div>
+        <div class="summary-line">
+            <strong>Shipping to</strong>
+            {{#addressOk}}
+            <button type="button" class="link-button" onclick="editProfile(true)" aria-label="Change address" {{#placing}}disabled{{/placing}}>Change</button>
+            {{/addressOk}}
+        </div>
 
-      <button type="button" class="btn btn-primary checkout-button" onclick="showCheckout()">
-        Proceed to checkout
-      </button>
+        {{#addressOk}}
+        <address>{{#shipTo}}{{shipTo}}<br>{{/shipTo}}{{address}}<br>{{city}}, {{state}} {{zip}}</address>
+        {{/addressOk}}
 
-      <button type="button" class="continue-shopping" onclick="loadCatalog()">
-        Continue shopping
-      </button>
+        {{#addressBad}}
+        <p class="summary-missing">{{missingText}} We’ll bring you right back here.</p>
+        <button type="button" class="button button--outline button--full" onclick="editProfile(true)">Add address</button>
+        {{/addressBad}}
+
+        <div class="summary-order">
+
+            {{#failed}}
+            <p class="cart-problem" role="alert">Your order didn’t go through. Nothing was sent, and your cart is still here.</p>
+            {{/failed}}
+
+            {{#changed}}
+            <p class="cart-problem" role="alert">Your cart changed since you opened this page. Check it, then order.</p>
+            {{/changed}}
+
+            {{#uncertain}}
+            <div class="uncertain" role="alert">
+                <strong>We’re not sure your order went through.</strong><br>
+                The store stopped answering while we were placing it. Please don’t order again until we’ve checked, or you could get two.
+            </div>
+            {{/uncertain}}
+
+            <button type="button" id="place-order-button" class="button button--full button--large"
+                    data-focus-key="place-order" onclick="placeOrder()" {{#orderOff}}disabled{{/orderOff}}>{{orderLabel}}</button>
+
+            {{#why}}<p class="summary-why">{{why}}</p>{{/why}}
+
+            <p class="summary-note">This is a demo store, so you won’t be charged.</p>
+
+        </div>
 
     </aside>
 
-  </div>
-
-  {{/hasItems}}
-
-  {{#isEmpty}}
-
-  <div class="cart-empty">
-
-    <i class="fa-solid fa-cart-shopping" aria-hidden="true"></i>
-
-    <h2>Your cart is empty</h2>
-
-    <p>Find your next favorite game.</p>
-
-    <button type="button" class="btn btn-primary" onclick="loadCatalog()">
-      Browse games
-    </button>
-
-  </div>
-
-  {{/isEmpty}}
-
-</section>
+</div>

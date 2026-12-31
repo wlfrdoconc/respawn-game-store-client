@@ -7,10 +7,10 @@ class ShoppingCartService {
         total: 0
     };
 
+    // Goes up whenever the cart belongs to someone new, so late answers for the
+    // previous person are thrown away.
     sessionVersion = 0;
     pending = null;
-    renderVersion = 0;
-    hasCart = false;
 
     setCart(data) {
         this.cart = {
@@ -18,15 +18,12 @@ class ShoppingCartService {
             total: data.total
         };
 
-        this.hasCart = true;
         this.updateCartDisplay();
     }
 
     resetCart() {
         this.sessionVersion++;
-        this.renderVersion++;
         this.pending = null;
-        this.hasCart = false;
 
         this.cart = {
             items: [],
@@ -42,23 +39,33 @@ class ShoppingCartService {
         );
     }
 
+    getItem(productId) {
+        return this.cart.items.find(
+            item => item.product.productId === productId
+        );
+    }
+
+    getQuantity(productId) {
+        return this.getItem(productId)?.quantity || 0;
+    }
+
     updateCartDisplay() {
         const cartControl = document.getElementById('cart-items');
 
         if (cartControl) {
             cartControl.innerText = this.getItemCount();
         }
+
+        updateAddButtons();
+        updateProductBuy();
     }
 
-    showError(message) {
-        templateBuilder.append(
-            'error',
-            { error: message },
-            'errors'
-        );
+    showError(message, product) {
+        showToast({ title: message, bad: true, ...product });
     }
 
-    requestCart(method, path = '', data, message) {
+    // Sends one or more cart requests, one after the other.
+    requestCart(requests, onSuccess) {
         if (!userService.isLoggedIn()) {
             showLoginForm();
             return Promise.resolve();
@@ -73,44 +80,36 @@ class ShoppingCartService {
 
         this.pending = (async () => {
             try {
-                const response = await axios({
-                    method,
-                    url: `${config.baseUrl}/cart${path}`,
-                    headers,
-                    data
-                });
+                for (const { method, path = '', data } of requests) {
+                    const response = await axios({
+                        method,
+                        url: `${config.baseUrl}/cart${path}`,
+                        headers,
+                        data
+                    });
 
-                if (session !== this.sessionVersion) return;
+                    if (session !== this.sessionVersion) return;
 
-                this.setCart(response.data);
-
-                if (message) {
-                    templateBuilder.append(
-                        'message',
-                        { message },
-                        'errors'
-                    );
+                    this.setCart(response.data);
                 }
+
+                onSuccess?.();
             }
             catch (error) {
                 if (session !== this.sessionVersion) return;
 
-                if ([401, 403].includes(error.response?.status)) {
-                    userService.logout();
-                    showLoginForm();
+                if (isSignedOutError(error)) {
+                    userService.expireSession();
                     return;
                 }
 
-                this.showError(
-                    "Unable to complete the cart request. Please try again."
-                );
-
+                this.showError("Your cart didn’t update. Please try again.");
                 console.error(error);
             }
             finally {
                 if (session === this.sessionVersion) {
                     this.pending = null;
-                    await this.renderCart();
+                    await renderCartPage();
                 }
             }
         })();
@@ -119,159 +118,110 @@ class ShoppingCartService {
     }
 
     loadCart() {
-        return this.requestCart('get');
+        return this.requestCart([{ method: 'get' }]);
     }
 
-    addToCart(productId) {
-        if (!userService.isLoggedIn()) {
-            showLoginForm();
-            return;
-        }
-
+    async addToCart(productId, quantity = 1) {
         if (this.pending) return;
 
-        const item = this.cart.items.find(
-            item => item.product.productId === productId
-        );
+        const item = this.getItem(productId);
+        const have = item?.quantity || 0;
 
-        if (item && item.quantity >= item.product.stock) {
-            this.showError("Available stock limit reached.");
+        const product = item?.product || productService.store?.products
+            .find(product => product.productId === productId);
+
+        const room = product ? Number(product.stock) - have : quantity;
+        const adding = Math.min(quantity, room);
+
+        if (adding <= 0) {
+            const { name, img } = await this.describe(product);
+
+            this.showError(
+                have > 1 ? `That’s all ${have} we have`
+                    : have === 1 ? "That’s the only one we have"
+                        : "That one is out of stock",
+                { name, img }
+            );
             return;
         }
 
-        return this.requestCart(
-            'post',
-            `/products/${productId}`,
-            {},
-            "Item added to cart."
-        );
+        const path = `/products/${productId}`;
+
+        // Adding is one at a time in the API. Setting a quantity only works
+        // once the product is in the cart.
+        const requests = [];
+
+        if (have === 0 || adding === 1) {
+            requests.push({ method: 'post', path, data: {} });
+        }
+
+        if (adding > 1) {
+            requests.push({
+                method: 'put', path, data: { quantity: have + adding }
+            });
+        }
+
+        return this.requestCart(requests, () => this.confirmAdded(
+            productId,
+            adding < quantity
+                ? `Added ${adding}. That’s all we have`
+                : "In your cart"
+        ));
+    }
+
+    async describe(product) {
+        const details = await productService.loadDetails();
+
+        return {
+            name: product.name,
+            img: productService.getImage(product, details).img
+        };
+    }
+
+    // Toast, "Added" on the button and a pop on the cart count.
+    async confirmAdded(productId, title) {
+        const product = this.getItem(productId)?.product;
+
+        if (!product) return;
+
+        markAdded(productId);
+        popCartCount();
+
+        const viewCart = !document.getElementById('cart-page');
+
+        showToast({ title, viewCart, ...await this.describe(product) });
     }
 
     changeQuantity(productId, change) {
-        const item = this.cart.items.find(
-            item => item.product.productId === productId
-        );
+        const item = this.getItem(productId);
 
-        if (!item) return;
-
-        this.updateQuantity(
-            productId,
-            item.quantity + change
-        );
+        if (item) this.updateQuantity(productId, item.quantity + change);
     }
 
     updateQuantity(productId, quantity) {
         if (this.pending) return;
 
-        const item = this.cart.items.find(
-            item => item.product.productId === productId
-        );
+        const item = this.getItem(productId);
 
-        if (!item) return;
+        if (!item || !Number.isInteger(quantity) || quantity < 1) return;
 
-        if (!Number.isInteger(quantity) || quantity < 1) {
-            this.showError("Quantity must be a positive integer.");
-            this.renderCart();
+        // Going down is always fine, even if it's still more than we have.
+        if (quantity > item.product.stock && quantity > item.quantity) {
+            this.showError(`We only have ${item.product.stock}`);
             return;
         }
 
-        if (quantity > item.product.stock) {
-            this.showError(
-                `Only ${item.product.stock} available in stock.`
-            );
-
-            this.renderCart();
-            return;
-        }
-
-        return this.requestCart(
-            'put',
-            `/products/${productId}`,
-            { quantity }
-        );
+        return this.requestCart([{
+            method: 'put',
+            path: `/products/${productId}`,
+            data: { quantity }
+        }]);
     }
 
     clearCart() {
         if (this.pending) return;
 
-        return this.requestCart('delete');
-    }
-
-    async loadCartPage() {
-        if (!userService.isLoggedIn()) {
-            showLoginForm();
-            return;
-        }
-
-        const main = document.getElementById('main');
-
-        main.innerHTML = `
-            <div id="cart-page-root">
-                Loading cart...
-            </div>
-        `;
-
-        const root = document.getElementById('cart-page-root');
-
-        await this.loadCart();
-
-        if (root.isConnected) {
-            this.renderCart();
-        }
-    }
-
-    async renderCart() {
-        const root = document.getElementById('cart-page-root');
-
-        if (!root) return;
-
-        if (!this.hasCart) {
-            root.innerHTML = `
-                <p>Unable to load your cart.</p>
-                <button class="btn btn-primary"
-                        onclick="showCart()">
-                    Retry
-                </button>
-            `;
-
-            return;
-        }
-
-        const version = ++this.renderVersion;
-
-        const items = this.cart.items.map(item => ({
-            productId: item.product.productId,
-            name: item.product.name,
-            imageUrl: item.product.imageUrl,
-            quantity: item.quantity,
-            priceText: Number(item.product.price).toFixed(2),
-            lineTotal: Number(item.lineTotal).toFixed(2)
-        }));
-
-        const data = {
-            items,
-            showClearCart: items.length > 0,
-            hasItems: items.length > 0,
-            isEmpty: items.length === 0,
-            itemCount: this.getItemCount(),
-            subtotal: Number(this.cart.total).toFixed(2)
-        };
-
-        try {
-            const response = await axios.get('templates/cart.html');
-
-            if (!root.isConnected ||
-                version !== this.renderVersion) return;
-
-            root.innerHTML = Mustache.render(response.data, data);
-        }
-        catch (error) {
-            if (!root.isConnected ||
-                version !== this.renderVersion) return;
-
-            this.showError("Unable to display the cart.");
-            console.error(error);
-        }
+        return this.requestCart([{ method: 'delete' }]);
     }
 }
 

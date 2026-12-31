@@ -1,0 +1,7 @@
+{{#chips}}
+<button type="button" class="chip"
+        data-kind="{{kind}}" data-value="{{value}}"
+        aria-label="Remove filter: {{label}}"
+        onclick="removeFilter(this)">{{label}} <span aria-hidden="true">×</span></button>
+{{/chips}}
+<button type="button" class="link-button" onclick="clearFilters()">Clear all</button>
