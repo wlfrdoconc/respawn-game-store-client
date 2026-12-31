@@ -16,6 +16,7 @@ It's a demo store. No payment is collected.
 - **Search** by name, platform or genre, with suggestions as you type.
 - **Shop** with a cart that slides in from the side. It's saved to your account, so it's still there the next time you sign in.
 - **Check out** with a saved address. The store blocks accidental double orders and won't let you order more than is in stock.
+- **See the tax before you order.** It's estimated from the state your ZIP code is in, without city or county taxes.
 - **Look back at past orders** from your profile, newest first, with what you paid at the time.
 - **Read about the project** and who made it, from **About** in the footer.
 - **Use it your way:** it works with a keyboard, fits phone screens, and has a switch for turning animations off.
@@ -41,6 +42,8 @@ You need JDK 17 or newer, MySQL, and a static web server such as the Live Server
    ```bash
    mysql --default-character-set=utf8mb4 -u root -p videogamestore < database/expand_catalog_videogamestore.sql
    ```
+
+   Made your database before sales tax was added? Also run `database/add_order_tax_videogamestore.sql` once, the same way. It adds one column to `orders`.
 
 3. **Start the API.** Set `DB_USERNAME` and `DB_PASSWORD` to your MySQL login, then run `./mvnw spring-boot:run`. It runs at `http://localhost:8080`.
 
