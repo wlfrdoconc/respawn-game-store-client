@@ -1,335 +1,184 @@
-// The home page: hero, console tiles and product rows.
-// Everything is picked by product name and left out if the API doesn't have it.
+// The homepage. Every product comes from the API. The names below only choose
+// which ones to show first, and other matching products fill any gaps.
 
-const HERO_SLIDES = [
+const HOME_TABS = [
     {
-        product: "Super Mario 64", title: "Super Mario 64",
-        year: 1996, console: "Nintendo 64",
-        image: "hero-n64.webp", ink: "dark",
-        line: "The one that made everybody want an N64."
+        id: "featured", label: "Featured",
+        line: "Start here. I’d play any of these tonight.",
+        belongs: product => product.featured
     },
     {
-        product: "The Legend of Zelda: Ocarina of Time", title: "Ocarina of Time",
-        year: 1998, console: "Nintendo 64",
-        image: "hero-oot.webp", ink: "light",
-        line: "Gold cartridge. Hyrule Field. You remember."
+        id: "nintendo", label: "Nintendo",
+        line: "Plumbers, princesses and one very good bounty hunter.",
+        belongs: product => product.isGame && product.family === "Nintendo"
     },
     {
-        product: "Halo: Combat Evolved", title: "Three Halos",
-        year: 2001, console: "Xbox",
-        image: "hero-halo.webp", ink: "light",
-        line: "Start at the ring and play forward."
+        id: "playstation", label: "PlayStation",
+        line: "Big stories. Clear your weekend.",
+        belongs: product => product.isGame && product.family === "PlayStation"
     },
     {
-        product: "Katamari Damacy", title: "Katamari Damacy",
-        year: 2004, console: "PlayStation 2",
-        image: "hero-katamari.webp", ink: "dark",
-        line: "Small ball. Big ambitions."
+        id: "xbox", label: "Xbox",
+        line: "Shields up. Engines on.",
+        belongs: product => product.isGame && product.family === "Xbox"
     },
     {
-        product: "The Legend of Zelda: Breath of the Wild", title: "Breath of the Wild",
-        year: 2017, console: "Switch",
-        image: "hero-switch.webp", ink: "light",
-        line: "See that mountain? Go climb it."
+        id: "pc", label: "PC",
+        line: "Mouse, keyboard, no excuses.",
+        belongs: product => product.categoryName === "PC Games"
+    },
+    {
+        id: "retro", label: "Retro", mixed: true,
+        line: "Old enough to need a memory card.",
+        belongs: product => product.isGame && product.retro
+    },
+    {
+        id: "gear", label: "Gear",
+        line: "It won’t fix my aim. It helps, though.",
+        belongs: product => product.categoryName === "Gaming Accessories"
     }
 ];
 
-const CONSOLE_TILES = [
-    { console: "Nintendo 64", image: "sm64.webp" },
-    { console: "Dreamcast", image: "sonic.webp" },
-    { console: "PlayStation 2", image: "katamari.webp" },
-    { console: "GameCube", image: "melee.webp" },
-    { console: "Xbox", image: "halo.webp" },
-    { console: "Switch", image: "odyssey.webp" },
-    { console: "PlayStation", image: "spider.webp" },
-    { console: "PC", image: "minecraft.webp" },
-    { console: "Controllers", image: "ps5-controller.webp" },
-    { console: "Headsets and mics", image: "hyperx-headset.webp" }
+const SHELF_PICKS = [
+    "Super Smash Bros. Melee", "Super Mario 64", "Katamari Damacy",
+    "The Legend of Zelda: Ocarina of Time", "Halo: Combat Evolved",
+    "Final Fantasy X"
 ];
 
-const HOME_ROWS = [
+const HOME_LISTS = [
     {
-        category: "Retro Games",
-        theme: "section--retro",
-        title: "Retro, from the N64 up",
-        line: () => "Cartridges and discs from 1996 to 2004.",
-        allLabel: count => `All ${count} retro games`,
-        columns: 5,
-        names: [
-            "Super Mario 64", "GoldenEye 007", "Sonic Adventure",
-            "Super Smash Bros. Melee", "Katamari Damacy"
-        ]
+        title: "Under $50", line: "Big games, smaller number.",
+        picks: [
+            "Spider-Man: Miles Morales", "The Last of Us Part II",
+            "Assassin's Creed Mirage", "Age of Empires IV"
+        ],
+        belongs: product =>
+            product.isGame && product.price > 0 && product.price < 50
     },
     {
-        category: "Console Games",
-        title: "Playing right now",
-        line: () => "For the console already under your TV.",
-        allLabel: () => "All console games",
-        columns: 5,
-        names: [
-            "The Legend of Zelda: Breath of the Wild",
-            "Spider-Man: Miles Morales", "Halo Infinite",
-            "Mario Kart World", "Elden Ring"
-        ]
+        title: "Free on PC", line: "No catch. I checked.",
+        picks: [
+            "League of Legends", "Counter-Strike 2", "Overwatch 2", "Fall Guys"
+        ],
+        belongs: product =>
+            product.categoryName === "PC Games" && product.price === 0
     },
     {
-        category: "PC Games",
-        theme: "section--free",
-        title: "Costs nothing",
-        line: shown => shown === 4
-            ? "Four PC games you can have for free. Really."
-            : "PC games you can have for free. Really.",
-        allLabel: () => "All PC games",
-        columns: 4,
-        onlyFree: true,
-        names: [
-            "Counter-Strike 2", "Overwatch 2",
-            "Fall Guys", "League of Legends"
-        ]
-    },
-    {
-        category: "Gaming Accessories",
-        title: "Better hands, better ears",
-        line: () => "Controllers, headsets and a very good microphone.",
-        allLabel: () => "All accessories",
-        columns: 5,
-        names: [
-            "PlayStation 5 DualSense Controller", "Xbox Wireless Controller",
-            "Nintendo Pro Controller", "SteelSeries Arctis 7P Headset",
-            "Blue Yeti USB Microphone"
-        ]
+        title: "Good gear", line: "For your hands, ears and bag.",
+        picks: [
+            "PlayStation 5 DualSense Controller", "Nintendo Pro Controller",
+            "Blue Yeti USB Microphone", "Nintendo Switch Carrying Case"
+        ],
+        belongs: product => product.categoryName === "Gaming Accessories"
     }
 ];
 
-let heroSlides = [];
-let heroIndex = 0; // the game we're on, or moving to
-let heroShown = 0; // the game the words are about right now
+let homeProducts = [];
 
-function buildHomeData(products, categories) {
-    const byName = name => products.find(product => product.name === name);
-
-    heroSlides = HERO_SLIDES
-        .map(slide => ({ ...slide, item: byName(slide.product) }))
-        .filter(slide => slide.item)
-        .map((slide, index) => ({ ...slide, index }));
-
-    heroIndex = 0;
-
-    const tiles = CONSOLE_TILES.filter(tile =>
-        products.some(product => product.console === tile.console)
-    );
-
-    const rows = HOME_ROWS.flatMap(row => {
-        const category = categories.find(c => c.name === row.category);
-
-        if (!category) return [];
-
-        const inCategory = products.filter(
-            product => product.categoryId === category.categoryId
-        );
-
-        const picked = row.names
-            .map(name => inCategory.find(product => product.name === name))
-            .filter(product =>
-                product && (!row.onlyFree || Number(product.price) === 0)
-            );
-
-        if (picked.length === 0) return [];
-
-        return [{
-            theme: row.theme || "",
-            title: row.title,
-            line: row.line(picked.length),
-            allLabel: row.allLabel(inCategory.length),
-            columns: row.columns,
-            categoryId: category.categoryId,
-            products: picked
-        }];
-    });
-
-    const retro = rows.find(row => row.theme === "section--retro");
-
-    return {
-        slides: heroSlides,
-        hasSlides: heroSlides.length > 0,
-        hasYears: heroSlides.length > 1,
-        tiles,
-        hasTiles: tiles.length > 0,
-        retroId: retro?.categoryId,
-        rows
-    };
-}
-
-async function loadHome() {
-    if (!canLeavePage(loadHome)) return;
-
+async function drawHome() {
     const root = startPage('home-page');
 
-    showCategoryTabs();
-    hideSuggestions();
+    try {
+        const hero = await templateBuilder.render('home-hero', {});
+
+        if (!root.isConnected) return;
+
+        root.innerHTML = hero;
+    }
+    catch (error) {
+        console.error(error);
+        return showStoreOffline(root);
+    }
+
+    const shelves = root.querySelector('[data-part="shelves"]');
+
+    const timer = showLoadingSoon(shelves,
+        await templateBuilder.render('home-loading', { cards: Array(5).fill({}) }, ['skeletons'])
+    );
 
     try {
-        root.innerHTML = await templateBuilder.render(
-            'home-loading', { cards: [1, 2, 3, 4, 5] }
+        const { products } = await productService.getStore();
+
+        homeProducts = products.filter(product => product.buy);
+
+        const retro = pickProducts(
+            SHELF_PICKS, homeProducts.filter(HOME_TABS.find(
+                tab => tab.id === "retro"
+            ).belongs), 6
         );
 
-        const store = await productService.getStore();
+        const lists = HOME_LISTS.map(({ title, line, picks, belongs }) => ({
+            title, line,
+            products: pickProducts(picks, homeProducts.filter(belongs), 4)
+        })).filter(list => list.products.length > 0);
 
-        renderCategoryTabs(store.categories);
+        const html = await templateBuilder.render('home', {
+            tabs: HOME_TABS.filter(tab => homeProducts.some(tab.belongs)),
+            retro,
+            hasRetro: retro.length > 0,
+            lists
+        }, ['product', 'buy']);
 
         if (!root.isConnected) return;
 
-        const data = buildHomeData(store.products, store.categories);
-        const html = await templateBuilder.render('home', data, ['product']);
+        shelves.innerHTML = html;
 
-        if (!root.isConnected) return;
-
-        root.innerHTML = html;
-
-        startHero();
-        updateAddButtons();
+        await showHomeTab(history.state?.tab || "featured");
+        pageReady();
     }
     catch (error) {
         console.error(error);
 
-        if (root.isConnected) showStoreOffline(root, "loadHome()");
+        if (root.isConnected) showStoreOffline(shelves);
+    }
+    finally {
+        clearTimeout(timer);
     }
 }
 
-/* Hero
+// The named products that are for sale, topped up with others from the same pool.
+function pickProducts(names, pool, count) {
+    const picked = names
+        .map(name => pool.find(product => product.name === name))
+        .filter(Boolean);
 
-   The bar under the current year fills up, and when it's full the next game
-   comes in. So pausing the bar pauses everything, and with animations off there
-   is no bar and nothing moves by itself. The timings are in main.css. */
-
-const HERO_TEXT_OUT = 350;
-const HERO_ALL_IN = 2500;
-
-let heroTimers = [];
-
-function startHero() {
-    heroTimers.forEach(clearTimeout);
-    heroTimers = [];
-
-    if (heroSlides.length === 0) return;
-
-    drawHeroText(0);
-    markHeroYear(0);
-
-    document.getElementById('hero-image').src =
-        `images/v5/${heroSlides[0].image}`;
-
-    // Fetch the other scenes now, so none of them pops in half loaded.
-    heroSlides.slice(1).forEach(slide => {
-        new Image().src = `images/v5/${slide.image}`;
-    });
-
-    document.querySelector('.year-picker')
-        ?.addEventListener('animationend', event => {
-            if (event.animationName === 'year-fill') showHeroSlide(heroIndex + 1);
-        });
+    return [...new Set([...picked, ...pool])].slice(0, count);
 }
 
-function drawHeroText(index) {
-    const slide = heroSlides[index];
+// Takes one product per platform at a time, so no platform crowds the others out.
+function mixPlatforms(products) {
+    const turn = new Map();
+    const seen = {};
 
-    const text = {
-        'hero-meta': `${slide.console}, ${slide.year}`,
-        'hero-title': slide.title,
-        'hero-line': slide.line,
-        'hero-price': slide.item.cost,
-        'hero-more': `More for ${slide.console}`
-    };
-
-    Object.entries(text).forEach(([id, value]) => {
-        document.getElementById(id).textContent = value;
+    products.forEach(product => {
+        seen[product.platform] = (seen[product.platform] || 0) + 1;
+        turn.set(product, seen[product.platform]);
     });
 
-    document.getElementById('hero')
-        .classList.toggle('hero--light-ink', slide.ink === "light");
-
-    heroShown = index;
+    return [...products].sort((a, b) => turn.get(a) - turn.get(b));
 }
 
-function markHeroYear(index) {
-    document.querySelectorAll('.year-button').forEach(button => {
+async function showHomeTab(id) {
+    const tab = HOME_TABS.find(tab => tab.id === id) || HOME_TABS[0];
+    const products = homeProducts.filter(tab.belongs);
+
+    const html = await templateBuilder.render('product', {
+        products: (tab.mixed ? mixPlatforms(products) : products).slice(0, 10)
+    }, ['buy']);
+
+    const grid = document.getElementById('home-products');
+
+    if (!grid) return;
+
+    grid.innerHTML = html;
+    document.getElementById('home-line').textContent = tab.line;
+
+    document.querySelectorAll('[data-tab]').forEach(button =>
         button.setAttribute(
-            'aria-pressed',
-            String(Number(button.dataset.slide) === index)
-        );
-    });
-}
-
-async function showHeroSlide(wanted, byShopper = false) {
-    const hero = document.getElementById('hero');
-    const index = (wanted + heroSlides.length) % heroSlides.length;
-
-    if (!hero || index === heroIndex) return;
-
-    const back = wanted < heroIndex;
-
-    heroIndex = index;
-
-    const copy = hero.querySelector('.hero-copy');
-
-    // Read a new game out when the shopper picks it, not every few seconds.
-    copy.setAttribute('aria-live', byShopper ? 'polite' : 'off');
-
-    const image = new Image();
-
-    image.className = 'hero-image';
-    image.alt = "";
-    image.src = `images/v5/${heroSlides[index].image}`;
-
-    await image.decode().catch(() => {});
-
-    // Another year was picked, or the page changed, while it was loading.
-    if (index !== heroIndex || !hero.isConnected) return;
-
-    markHeroYear(index);
-
-    const olderImages = [...hero.querySelectorAll('.hero-image')];
-
-    olderImages.at(-1).after(image);
-
-    heroTimers.forEach(clearTimeout);
-    copy.classList.remove('is-entering', 'is-leaving');
-
-    if (animationsAreOff()) {
-        olderImages.forEach(older => older.remove());
-        drawHeroText(index);
-        return;
-    }
-
-    hero.classList.toggle('hero--back', back);
-    image.classList.add('is-entering');
-    copy.classList.add('is-leaving');
-
-    heroTimers = [
-        setTimeout(() => {
-            drawHeroText(index);
-            copy.classList.replace('is-leaving', 'is-entering');
-        }, HERO_TEXT_OUT),
-
-        setTimeout(() => {
-            olderImages.forEach(older => older.remove());
-            copy.classList.remove('is-entering');
-        }, HERO_ALL_IN)
-    ];
-}
-
-function toggleHeroPause(button) {
-    const paused = document.getElementById('hero').classList.toggle('is-paused');
-
-    button.setAttribute(
-        'aria-label', paused ? "Play the slideshow" : "Pause the slideshow"
+            'aria-pressed', String(button.dataset.tab === tab.id)
+        )
     );
-}
 
-function openHeroProduct() {
-    showProductDetail(heroSlides[heroShown].item.productId);
-}
-
-function openHeroConsole() {
-    loadConsole(heroSlides[heroShown].console);
+    remember({ tab: tab.id });
+    updateBuyControls();
 }

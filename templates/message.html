@@ -1,0 +1,25 @@
+{{#heading}}
+<div class="page-heading"><h1>{{heading}}</h1></div>
+{{/heading}}
+
+<div class="message"{{#role}} role="{{role}}"{{/role}}>
+
+    <img src="images/branding/legend-face.webp" alt="" width="180" height="180">
+
+    <div>
+        <h{{level}}>{{title}}</h{{level}}>
+        <p>{{text}}</p>
+
+        {{#didYouMean}}
+        <p class="did-you-mean">Did you mean <a class="link" href="{{address}}">{{words}}</a>?</p>
+        {{/didYouMean}}
+
+        <div class="button-row">
+            {{#actions}}
+            {{#address}}<a class="button{{#outline}} button--quiet{{/outline}}" href="{{address}}">{{label}}</a>{{/address}}
+            {{#action}}<button type="button" class="button{{#outline}} button--quiet{{/outline}}" onclick="{{action}}">{{label}}</button>{{/action}}
+            {{/actions}}
+        </div>
+    </div>
+
+</div>

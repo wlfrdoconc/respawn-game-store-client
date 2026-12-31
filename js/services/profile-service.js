@@ -16,18 +16,28 @@ class ProfileService {
     // What the API has, to tell whether the form has unsaved changes.
     saved = null;
     saving = false;
-    returnToCart = false;
+    returnToCheckout = false;
 
-    async loadProfile(returnToCart = false) {
-        const root = startPage('profile-page');
+    async loadProfile(returnToCheckout = false) {
+        const root = startPage('profile-page', "Your profile");
 
         root.className = 'page page--form';
-        hideCategoryTabs();
-        hideSuggestions();
 
         this.saved = null;
         this.saving = false;
-        this.returnToCart = returnToCart;
+        this.returnToCheckout = returnToCheckout;
+
+        if (!userService.isLoggedIn()) {
+            return showMessage(root, {
+                level: 1,
+                title: "Sign in to see your profile.",
+                text: "It’s where we keep your name and address.",
+                actions: [
+                    { label: "Sign in", action: "showLoginForm()" },
+                    { label: "Create account", action: "showRegisterForm()", outline: true }
+                ]
+            });
+        }
 
         const session = cartService.sessionVersion;
 
@@ -48,7 +58,7 @@ class ProfileService {
             ));
 
             const html = await templateBuilder.render('profile', {
-                returnToCart,
+                returnToCheckout,
                 fields: PROFILE_FIELDS.map(field => ({
                     type: "text", ...field, value: profile[field.id]
                 }))
@@ -59,18 +69,19 @@ class ProfileService {
             root.innerHTML = html;
             this.saved = profile;
             this.check();
+            pageReady();
         }
         catch (error) {
             if (!isCurrent()) return;
 
             if (isSignedOutError(error)) {
                 userService.expireSession();
-                loadHome();
+                openPage();
                 return;
             }
 
             console.error(error);
-            showStoreOffline(root, `editProfile(${returnToCart})`);
+            showStoreOffline(root);
         }
         finally {
             clearTimeout(timer);
@@ -181,7 +192,9 @@ class ProfileService {
             this.saved = profile;
             this.setStatus("Saved.");
 
-            if (this.returnToCart && !this.hasUnsavedChanges()) showCart();
+            if (this.returnToCheckout && !this.hasUnsavedChanges()) {
+                goTo('#/checkout');
+            }
         }
         catch (error) {
             if (!isCurrent()) return;
@@ -207,15 +220,8 @@ class ProfileService {
     }
 }
 
-function editProfile(returnToCart = false) {
-    if (!canLeavePage(() => editProfile(returnToCart))) return;
-
-    if (!userService.isLoggedIn()) {
-        showLoginForm();
-        return;
-    }
-
-    profileService.loadProfile(returnToCart);
+function drawProfile(returnToCheckout) {
+    return profileService.loadProfile(returnToCheckout);
 }
 
 // Closing or reloading the tab. The browser shows its own message.

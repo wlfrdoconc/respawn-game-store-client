@@ -76,10 +76,12 @@ class UserService {
             loggedout: !this.isLoggedIn()
         };
 
-        const typed = document.getElementById('store-search')?.value || "";
+        const typed = document.getElementById('store-search')?.value;
 
         templateBuilder.build('header', user, 'header-user', () => {
-            document.getElementById('store-search').value = typed;
+            document.getElementById('store-search').value =
+                typed ?? catalog?.query ?? "";
+            markActiveSection(location.hash.match(/^#\/([a-z]*)/)?.[1]);
             cartService?.updateCartDisplay();
         });
     }
@@ -117,6 +119,7 @@ class UserService {
 
     clearUser() {
         localStorage.removeItem('user');
+        sessionStorage.removeItem(LAST_ORDER_KEY);
 
         delete axios.defaults.headers.common.Authorization;
 
@@ -132,7 +135,7 @@ class UserService {
         this.clearUser();
 
         templateBuilder.clear('session-banner');
-        loadHome();
+        goTo('#/');
     }
 
     // The API stopped accepting the sign-in. Stay on the page and say so.
@@ -146,7 +149,7 @@ class UserService {
 
         templateBuilder.build('session-banner', {}, 'session-banner');
 
-        if (document.getElementById('cart-page')) showCart();
+        if (document.getElementById('checkout-page')) openPage();
     }
 
 }

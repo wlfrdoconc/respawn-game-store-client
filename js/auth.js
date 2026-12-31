@@ -27,7 +27,8 @@ async function showAuthDialog(mode, item, username = "") {
             : expired && !create
                 ? "Your cart is saved and waiting."
                 : "Your cart and address will be right where you left them.",
-        image: item ? item.img : "images/v5/dot-hi.webp",
+        hasItem: Boolean(item),
+        image: item ? item.img : "images/branding/legend-face.webp",
         passwordHint: create ? "new-password" : "current-password",
         button: create ? "Create account" : "Sign in"
     });
@@ -36,7 +37,7 @@ async function showAuthDialog(mode, item, username = "") {
 
     const dialog = openDialog(html, {
         label: "Your account",
-        wide: true,
+        className: "dialog dialog--wide",
         onClose: () => { waitingItem = null; }
     });
 
@@ -176,17 +177,15 @@ async function finishSignIn(item, expiredUserId) {
         expiredUserId !== userService.getCurrentUser().userId;
 
     // Never leave one person's half-edited profile open for the next.
-    if (isSomeoneElse && document.getElementById('profile-page')) {
-        profileService.forgetChanges();
-        loadHome();
-    }
+    if (isSomeoneElse) profileService.forgetChanges();
 
-    if (document.getElementById('cart-page')) {
-        await showCart();
-    }
-    else {
-        await cartService.loadCart();
-    }
+    const onProfile = document.getElementById('profile-page') &&
+        !profileService.hasUnsavedChanges();
+
+    await cartService.loadCart();
+
+    // These pages were waiting for someone to sign in.
+    if (onProfile || document.getElementById('checkout-page')) await openPage();
 
     if (item) await cartService.addToCart(item.productId, item.quantity);
 }

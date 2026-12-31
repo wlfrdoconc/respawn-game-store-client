@@ -1,10 +1,10 @@
-<div class="product-grid product-grid--4 product-grid--catalog">
+<div class="product-grid product-grid--catalog">
     {{> product}}
 </div>
 
 {{#hasMore}}
 <div class="show-more">
     <p>Showing {{shown}} of {{total}}</p>
-    <button type="button" class="button button--outline" onclick="showMoreProducts()">Show {{next}} more</button>
+    <button type="button" class="button button--quiet" onclick="showMoreProducts()">Show {{next}} more</button>
 </div>
 {{/hasMore}}

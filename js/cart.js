@@ -1,29 +1,101 @@
-// Cart and checkout on one page, then order confirmed.
+// The cart that slides in from the right, the checkout page and the order
+// confirmation. Both carts are drawn from cartService.cart.
 
-let cartPage = null;
+let checkout = null;
 let orderSubmitting = false;
 
+function cartDrawer() {
+    return document.querySelector('#cart-drawer dialog');
+}
+
 async function showCart() {
-    if (!canLeavePage(showCart)) return;
+    if (cartDrawer()) return;
 
-    if (orderSubmitting && userService.isLoggedIn()) {
-        showToast({ title: "Still placing your order. One moment." });
-        return;
+    openDialog(await templateBuilder.render('cart-drawer', {}), {
+        label: "Your cart",
+        className: "drawer",
+        host: 'cart-drawer',
+        opener: document.querySelector('.cart-button'),
+        onClose: () => {
+            hideToast();
+            document.getElementById('toast-place')
+                .append(document.getElementById('errors'));
+        }
+    });
+
+    moveToast();
+    hideToast();
+
+    await loadDrawer();
+}
+
+async function loadDrawer() {
+    if (!userService.isLoggedIn() || orderSubmitting) return renderDrawer();
+
+    await cartService.pending;
+
+    const timer = setTimeout(() => renderDrawer({ loading: true }), 150);
+    const ok = await cartService.refreshCart();
+
+    clearTimeout(timer);
+
+    if (userService.isLoggedIn()) await renderDrawer({ offline: !ok });
+}
+
+function closeCart() {
+    cartDrawer()?.close();
+}
+
+async function renderCart() {
+    await Promise.all([renderDrawer(), renderCheckout()]);
+}
+
+async function renderDrawer({ loading = false, offline = false } = {}) {
+    const drawer = cartDrawer();
+
+    if (!drawer) return;
+
+    const turn = drawer.turn = (drawer.turn || 0) + 1;
+    const signedIn = userService.isLoggedIn();
+
+    const items = signedIn && !loading && !offline
+        ? await describeCartItems() : [];
+
+    const html = await templateBuilder.render('cart-contents', {
+        signedOut: !signedIn,
+        loading,
+        offline,
+        empty: signedIn && !loading && !offline && items.length === 0,
+        hasItems: items.length > 0,
+        items,
+        subtotal: formatTotal(cartService.cart.total),
+        placing: orderSubmitting
+    }, ['cart-items']);
+
+    if (drawer.isConnected && turn === drawer.turn) {
+        redraw(drawer.querySelector('[data-part="contents"]'), html);
     }
+}
 
-    const root = startPage('cart-page');
+async function drawCheckout() {
+    const root = startPage('checkout-page', "Check out");
 
     root.className = 'page page--narrow';
-    hideCategoryTabs();
-    hideSuggestions();
-    cartPage = null;
+    checkout = null;
+
+    if (orderSubmitting) {
+        return showMessage(root, {
+            level: 1,
+            role: "status",
+            title: "Still placing your order.",
+            text: "One moment."
+        });
+    }
 
     if (!userService.isLoggedIn()) {
-        return showDotMessage(root, {
+        return showMessage(root, {
             level: 1,
-            image: "dot-hi.webp",
-            alt: "Dot looking at you",
-            title: "Sign in to see your cart.",
+            title: "Sign in to check out.",
             text: "Anything you added before is saved to your account.",
             actions: [
                 { label: "Sign in", action: "showLoginForm()" },
@@ -48,20 +120,20 @@ async function showCart() {
 
         const headers = userService.getHeaders();
 
-        const [cart, profile, details] = await Promise.all([
+        const [cart, profile] = await Promise.all([
             axios.get(`${config.baseUrl}/cart`, { headers }),
-            axios.get(`${config.baseUrl}/profile`, { headers }),
-            productService.loadDetails()
+            axios.get(`${config.baseUrl}/profile`, { headers })
         ]);
 
         if (!isCurrent()) return;
 
-        cartPage = {
-            root, details, profile: profile.data, failed: false, changed: false
+        checkout = {
+            root, profile: profile.data, failed: false, changed: false
         };
 
         cartService.setCart(cart.data);
-        await renderCartPage();
+        await renderCart();
+        pageReady();
     }
     catch (error) {
         if (!isCurrent()) return;
@@ -72,7 +144,7 @@ async function showCart() {
         }
 
         console.error(error);
-        showStoreOffline(root, "showCart()");
+        showStoreOffline(root);
     }
     finally {
         clearTimeout(timer);
@@ -116,33 +188,33 @@ function describeMissingAddress(profile) {
         : last}.`;
 }
 
-function describeCartItem(item, details) {
-    const { product, quantity } = item;
-    const { console: madeFor, year } = details[product.name] || {};
-    const stock = Number(product.stock);
+async function describeCartItems() {
+    const { items } = cartService.cart;
+    const products = await productService.describe(
+        items.map(item => item.product)
+    );
 
-    const soldOut = stock <= 0;
-    const tooMany = !soldOut && quantity > stock;
+    return items.map((item, index) => {
+        const { quantity } = item;
+        const product = products[index];
+        const { stock, out } = product;
 
-    return {
-        ...productService.getImage(product, details),
-        productId: product.productId,
-        name: product.name,
-        meta: [madeFor || product.subCategory, year].filter(Boolean).join(", "),
-        quantity,
-        line: formatPrice(item.lineTotal),
-        each: quantity > 1 && Number(product.price) > 0
-            ? `${quantity} × ${formatPrice(product.price)}`
-            : "",
-        soldOut,
-        tooMany,
-        canChange: !soldOut,
-        stock,
-        left: `${stock} ${stock === 1 ? "is" : "are"}`,
-        atLimit: quantity === stock && stock < 5,
-        lessOff: quantity <= 1 || orderSubmitting,
-        moreOff: quantity >= stock || orderSubmitting
-    };
+        return {
+            ...product,
+            quantity,
+            line: formatPrice(item.lineTotal),
+            each: quantity > 1 && product.price > 0
+                ? `${quantity} × ${product.cost}`
+                : "",
+            soldOut: out,
+            tooMany: !out && quantity > stock,
+            canChange: !out,
+            left: `${stock} ${stock === 1 ? "is" : "are"}`,
+            atLimit: quantity === stock && stock < 5,
+            lessOff: quantity <= 1 || orderSubmitting,
+            moreOff: quantity >= stock || orderSubmitting
+        };
+    });
 }
 
 function hasStockProblem() {
@@ -155,49 +227,32 @@ function isOrderUncertain() {
     return sessionStorage.getItem(getOrderKey()) !== null && !orderSubmitting;
 }
 
-// Draws the cart from cartService.cart. Runs again after every cart change.
-async function renderCartPage() {
-    const page = cartPage;
+async function renderCheckout() {
+    const page = checkout;
 
     if (!page?.root.isConnected) return;
-
-    const html = await templateBuilder.load('cart');
-
-    if (page !== cartPage || !page.root.isConnected) return;
 
     if (cartService.cart.items.length === 0) {
         const hadFocus = page.root.contains(document.activeElement);
 
-        await showDotMessage(page.root, {
+        await showMessage(page.root, {
             level: 1,
-            image: "dot-empty.webp",
-            alt: "Dot alone on an empty shelf",
             title: "Your cart is empty.",
-            text: "Dot has been keeping the shelf warm. Put something on it.",
+            text: "Pick something good and come back.",
             actions: [
-                ...(retroCategoryId() ? [{
-                    label: "Shop retro",
-                    action: `loadCatalog(${retroCategoryId()})`
-                }] : []),
-                {
-                    label: "See everything", action: "loadCatalog()",
-                    outline: Boolean(retroCategoryId())
-                }
+                { label: "Shop all games", address: "#/games" },
+                { label: "Browse retro", address: "#/retro", outline: true }
             ]
         });
 
-        if (hadFocus) {
-            document.getElementById('main').focus({ preventScroll: true });
-        }
+        if (hadFocus) focusPlace().focus({ preventScroll: true });
 
         return;
     }
 
-    const { profile, details } = page;
+    const { profile } = page;
 
-    const items = cartService.cart.items.map(
-        item => describeCartItem(item, details)
-    );
+    const items = await describeCartItems();
 
     const count = cartService.getItemCount();
     const addressOk = hasValidShipping(profile);
@@ -211,7 +266,7 @@ async function renderCartPage() {
     }
     else if (!addressOk) why = "Add your address, then you can order.";
 
-    redraw(page.root, Mustache.render(html, {
+    const html = await templateBuilder.render('checkout', {
         items,
         count: count === 1 ? "1 item" : `${count} items`,
         subtotal: formatTotal(cartService.cart.total),
@@ -233,27 +288,29 @@ async function renderCartPage() {
         orderLabel: orderSubmitting
             ? "Placing your order"
             : page.failed ? "Try again" : "Place order"
-    }));
+    }, ['cart-items']);
+
+    if (page === checkout && page.root.isConnected) redraw(page.root, html);
 }
 
 function changeCartQuantity(productId, change) {
     if (orderSubmitting) return;
 
-    if (cartPage) cartPage.failed = cartPage.changed = false;
+    if (checkout) checkout.failed = checkout.changed = false;
     cartService.changeQuantity(productId, change);
 }
 
 function setCartQuantity(productId, quantity) {
     if (orderSubmitting) return;
 
-    if (cartPage) cartPage.failed = cartPage.changed = false;
+    if (checkout) checkout.failed = checkout.changed = false;
     cartService.updateQuantity(productId, quantity);
 }
 
 function removeFromCart(productId) {
     if (orderSubmitting) return;
 
-    if (cartPage) cartPage.failed = cartPage.changed = false;
+    if (checkout) checkout.failed = checkout.changed = false;
     cartService.removeItem(productId);
 }
 
@@ -266,8 +323,9 @@ async function undoRemove() {
     await cartService.undoRemove();
 
     // The Undo button is gone, so carry on from the item that came back.
-    if (document.activeElement === document.body) {
-        document.querySelector(`[data-focus-key="remove ${productId}"]`)
+    if ([document.body, cartDrawer()].includes(document.activeElement)) {
+        (cartDrawer() || document)
+            .querySelector(`[data-focus-key="remove ${productId}"]`)
             ?.focus({ preventScroll: true });
     }
 }
@@ -311,7 +369,7 @@ async function placeOrder() {
         return;
     }
 
-    const page = cartPage;
+    const page = checkout;
 
     if (!page?.root.isConnected || !hasValidShipping(page.profile)) return;
     if (cartService.cart.items.length === 0 || hasStockProblem()) return;
@@ -329,7 +387,7 @@ async function placeOrder() {
     page.failed = page.changed = false;
 
     try {
-        await renderCartPage();
+        await renderCart();
         await cartService.pending;
 
         if (!page.root.isConnected || !isCurrent()) return;
@@ -413,67 +471,93 @@ async function placeOrder() {
 
         const order = response.data;
 
+        await saveLastOrder(order, page.profile);
+
+        checkout = null;
+        cartService.setCart({ items: {}, total: 0 });
+
         if (page.root.isConnected) {
-            await showOrderConfirmation(order, page);
+            // Takes checkout's place, so Back doesn't return to it.
+            remember({ scroll: 0 }, '#/order-placed');
+            await openPage();
         }
         else {
             showToast({
-                title: "Your order is placed",
+                title: "Your order is placed.",
                 name: order.orderId ? `Order #${order.orderId}` : ""
             });
         }
 
-        // The confirmation is up, so emptying the cart won't redraw over it.
-        cartPage = null;
-        cartService.setCart({ items: {}, total: 0 });
         await cartService.loadCart();
     }
     finally {
         orderSubmitting = false;
-        await renderCartPage();
+
+        // Left and came back to checkout while the order was being placed.
+        if (document.getElementById('checkout-page') &&
+            !page.root.isConnected) openPage();
+
+        await renderCart();
     }
 }
 
-async function showOrderConfirmation(order, { root, details, profile }) {
-    const items = (order.lineItems || []).map(item => {
-        const total = Number(item.salesPrice) * item.quantity *
-            (1 - Number(item.discount || 0));
+/* Order placed. Kept for this tab, so refreshing still shows it. */
 
-        return {
-            ...productService.getImage(item.product, details),
-            name: item.product.name,
-            quantity: item.quantity,
-            total,
-            line: formatPrice(total)
-        };
+const LAST_ORDER_KEY = 'respawn:last-order';
+
+async function saveLastOrder(order, profile) {
+    const lineItems = order.lineItems || [];
+
+    const products = await productService.describe(
+        lineItems.map(item => item.product)
+    );
+
+    const items = lineItems.map(({ quantity, salesPrice, discount }, index) => {
+        const { name, img, meta } = products[index];
+        const total = Number(salesPrice) * quantity *
+            (1 - Number(discount || 0));
+
+        return { name, img, meta, quantity, total, line: formatPrice(total) };
     });
 
-    const name = [profile.firstName, profile.lastName]
-        .filter(Boolean).join(" ");
+    sessionStorage.setItem(LAST_ORDER_KEY, JSON.stringify({
+        userId: userService.getCurrentUser().userId,
+        orderId: order.orderId,
+        firstName: profile.firstName || userService.getDisplayName(),
+        shipTo: [
+            [profile.firstName, profile.lastName].filter(Boolean).join(" "),
+            order.address,
+            `${order.city}, ${order.state} ${order.zip}`
+        ].filter(Boolean).join(", "),
+        items,
+        subtotal: formatTotal(items.reduce((sum, item) => sum + item.total, 0))
+    }));
+}
+
+async function drawOrderPlaced() {
+    const order = JSON.parse(sessionStorage.getItem(LAST_ORDER_KEY));
+
+    if (!order || order.userId !== userService.getCurrentUser().userId) {
+        remember({}, '#/');
+        return openPage();
+    }
+
+    const root = startPage('order-placed-page', "Order placed");
+
+    root.className = 'page page--narrow';
 
     try {
-        const html = await templateBuilder.render('order-confirmation', {
-            orderId: order.orderId,
-            firstName: profile.firstName || userService.getDisplayName(),
-            shipTo: [
-                name, order.address,
-                `${order.city}, ${order.state} ${order.zip}`
-            ].filter(Boolean).join(", "),
-            items,
-            subtotal: formatTotal(
-                items.reduce((sum, item) => sum + item.total, 0)
-            )
-        });
+        const html = await templateBuilder.render('order-placed', order);
 
         if (!root.isConnected) return;
 
         root.innerHTML = html;
+        root.querySelector('h1').focus({ preventScroll: true });
     }
     catch (error) {
         root.textContent = `Order #${order.orderId} is placed.`;
         console.error(error);
     }
 
-    window.scrollTo({ top: 0, behavior: 'instant' });
-    root.querySelector('h1')?.focus({ preventScroll: true });
+    pageReady();
 }

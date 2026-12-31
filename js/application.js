@@ -1,4 +1,4 @@
-// The last script. The pages live in home, catalog, product, cart and profile.
+// The last script. Starts the page in the address bar.
 
 async function addProductToCart(productId, quantity = 1) {
     if (userService.isLoggedIn()) {
@@ -15,5 +15,5 @@ async function addProductToCart(productId, quantity = 1) {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
-    loadHome();
+    startRouter();
 });

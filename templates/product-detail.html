@@ -1,24 +1,20 @@
 <nav class="breadcrumbs" aria-label="Breadcrumbs">
-    <button type="button" class="link-button" data-category-id="{{categoryId}}"
-            onclick="loadCatalog(Number(this.dataset.categoryId))">{{categoryLabel}}</button>
-    {{#showConsole}}
+    <a class="link" href="{{backAddress}}">{{backLabel}}</a>
+    {{#platform}}
     <span aria-hidden="true">/</span>
-    <button type="button" class="link-button" data-console="{{console}}"
-            onclick="loadConsole(this.dataset.console)">{{console}}</button>
-    {{/showConsole}}
+    <a class="link" href="{{platformAddress}}">{{platform}}</a>
+    {{/platform}}
 </nav>
 
 <div class="product-layout">
 
-    <div class="product-stage{{#isPhoto}} product-art--photo{{/isPhoto}}{{#isBlank}} is-blank{{/isBlank}}{{#out}} is-out{{/out}}"
-         onmousemove="tiltPhoto(event)" onmouseleave="straightenPhoto(event)">
-        <img src="{{img}}" alt="{{name}}" onerror="showBlankCover(this)">
-        <span class="no-photo">We’re still taking this one’s photo.</span>
+    <div class="product-stage{{^isGame}} product-stage--gear{{/isGame}}{{#out}} is-out{{/out}}">
+        <img src="{{img}}" alt="{{name}}" onerror="showNoImage(this)">
     </div>
 
     <div class="product-info">
 
-        <p class="product-info-meta">{{meta}}</p>
+        <p class="product-info-meta">{{meta}}{{#year}}, {{year}}{{/year}}</p>
         <h1>{{name}}</h1>
         <p class="product-info-text">{{description}}</p>
 
@@ -28,32 +24,29 @@
         </div>
 
         {{#buy}}
-        <div class="buy" data-part="buy">
+        <div class="product-buy" data-part="buy">
             <div class="stepper">
                 <button type="button" data-part="less" onclick="changeProductQuantity(-1)" aria-label="One less">−</button>
-                <strong data-part="quantity" aria-live="polite">1</strong>
+                <span data-part="quantity" aria-live="polite">1</span>
                 <button type="button" data-part="more" onclick="changeProductQuantity(1)" aria-label="One more">+</button>
             </div>
-            <button type="button" class="button" data-part="add" onclick="addProductFromPage()">Add to cart</button>
+            <button type="button" class="button button--large" data-part="add" onclick="addProductFromPage()">Add to cart</button>
         </div>
 
-        <div class="buy-full" data-part="full" hidden>
+        <div class="product-full" data-part="full" hidden>
             <strong data-part="full-text"></strong>
-            <button type="button" class="button" onclick="showCart()">Go to cart</button>
+            <button type="button" class="button button--large" onclick="showCart()">Go to cart</button>
         </div>
         {{/buy}}
 
         {{#out}}
-        <button type="button" class="button button--full" disabled>Out of stock</button>
-        {{#console}}
-        <button type="button" class="link-button" data-console="{{console}}"
-                onclick="loadConsole(this.dataset.console)">See what else we have for {{console}}</button>
-        {{/console}}
+        <button type="button" class="button button--large button--full" disabled>Out of stock</button>
+        {{#platform}}<a class="link" href="{{platformAddress}}">See what else we have for {{platform}}</a>{{/platform}}
         {{/out}}
 
         <dl class="facts">
-            {{#console}}<dt>Made for</dt><dd>{{console}}</dd>{{/console}}
-            {{#subCategory}}<dt>Type</dt><dd>{{subCategory}}</dd>{{/subCategory}}
+            {{#platform}}<dt>Platform</dt><dd>{{platform}}</dd>{{/platform}}
+            {{#subCategory}}<dt>{{genreLabel}}</dt><dd>{{subCategory}}</dd>{{/subCategory}}
         </dl>
 
     </div>
@@ -63,7 +56,7 @@
 {{#hasSimilar}}
 <section class="similar">
     <h2>{{similarTitle}}</h2>
-    <div class="product-grid product-grid--4">
+    <div class="product-grid">
         {{> product}}
     </div>
 </section>

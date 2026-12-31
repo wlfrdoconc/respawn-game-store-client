@@ -1,43 +1,23 @@
 {{#products}}
-<article class="product-card">
+<article class="product-card{{^isGame}} product-card--gear{{/isGame}}{{#out}} is-out{{/out}}">
 
     <!-- The name below is the keyboard and screen reader link to the same page. -->
-    <button type="button"
-            class="product-art{{#isPhoto}} product-art--photo{{/isPhoto}}{{#out}} is-out{{/out}}"
-            data-product-id="{{productId}}"
-            onclick="showProductDetail(Number(this.dataset.productId))"
-            tabindex="-1" aria-hidden="true">
-        <img src="{{img}}" alt="" onerror="showBlankCover(this)">
-    </button>
+    <a class="product-art" href="#/product/{{productId}}" tabindex="-1" aria-hidden="true">
+        <img src="{{img}}" alt="" onerror="showNoImage(this)">
+    </a>
 
-    <div class="product-meta">{{meta}}</div>
+    <h3 class="product-name"><a class="clamp-2" href="#/product/{{productId}}">{{name}}</a></h3>
 
-    <h3 class="product-name">
-        <button type="button" class="clamp-2"
-                data-product-id="{{productId}}"
-                onclick="showProductDetail(Number(this.dataset.productId))">{{name}}</button>
-    </h3>
-
-    <p class="product-description clamp-2">{{description}}</p>
-
-    <div class="product-price-row">
-        <span class="product-price">{{cost}}</span>
-        <span class="stock-note{{#low}} stock-note--low{{/low}}{{#out}} stock-note--out{{/out}}">{{note}}</span>
+    <div class="product-row">
+        <span>{{meta}}</span>
+        <strong>{{cost}}</strong>
     </div>
 
-    {{#buy}}
-    <button type="button"
-            class="button button--outline button--small add-to-cart"
-            data-product-id="{{productId}}"
-            data-stock="{{stock}}"
-            data-name="{{name}}"
-            aria-label="Add {{name}} to cart"
-            onclick="addProductToCart(Number(this.dataset.productId))">Add to cart</button>
-    {{/buy}}
+    {{#low}}<p class="product-note">{{note}}</p>{{/low}}
 
-    {{#out}}
-    <button type="button" class="button button--small" disabled>Out of stock</button>
-    {{/out}}
+    {{#buy}}{{> buy}}{{/buy}}
+
+    {{#out}}<button type="button" class="button button--card" disabled>Out of stock</button>{{/out}}
 
 </article>
 {{/products}}

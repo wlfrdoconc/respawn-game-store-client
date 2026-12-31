@@ -1,16 +1,6 @@
 <div class="page">
     <div class="page-heading"><h1>{{title}}</h1></div>
 
-    <p class="loading-text" role="status">Getting the games off the shelf…</p>
-
-    <div class="product-grid product-grid--4" aria-hidden="true">
-        {{#cards}}
-        <div class="skeleton-card">
-            <div class="skeleton-art"></div>
-            <div class="skeleton-line"></div>
-            <div class="skeleton-line skeleton-line--wide"></div>
-            <div class="skeleton-button"></div>
-        </div>
-        {{/cards}}
-    </div>
+    <p class="loading-text" role="status">Getting everything off the shelf…</p>
+    {{> skeletons}}
 </div>

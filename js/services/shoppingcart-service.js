@@ -35,6 +35,7 @@ class ShoppingCartService {
         };
 
         this.updateCartDisplay();
+        renderCart();
     }
 
     getItemCount() {
@@ -60,7 +61,7 @@ class ShoppingCartService {
             cartControl.innerText = this.getItemCount();
         }
 
-        updateAddButtons();
+        updateBuyControls();
         updateProductBuy();
     }
 
@@ -116,7 +117,7 @@ class ShoppingCartService {
             finally {
                 if (session === this.sessionVersion) {
                     this.pending = null;
-                    await renderCartPage();
+                    await renderCart();
                 }
             }
         })();
@@ -140,7 +141,11 @@ class ShoppingCartService {
             return true;
         }
         catch (error) {
-            console.error(error);
+            if (session !== this.sessionVersion) return false;
+
+            if (isSignedOutError(error)) userService.expireSession();
+            else console.error(error);
+
             return false;
         }
     }
@@ -162,7 +167,7 @@ class ShoppingCartService {
         const adding = Math.min(quantity, room);
 
         if (adding <= 0) {
-            const { name, img } = await this.describe(product);
+            const { name, img } = await this.describe(productId);
 
             this.showError(
                 have > 1 ? `That’s all ${have} we have`
@@ -192,32 +197,30 @@ class ShoppingCartService {
         return this.requestCart(requests, () => this.confirmAdded(
             productId,
             adding < quantity
-                ? `Added ${adding}. That’s all we have`
-                : "In your cart"
+                ? `Added ${adding}. That’s all we have.`
+                : "Good pick."
         ));
     }
 
-    async describe(product) {
-        const details = await productService.loadDetails();
-
-        return {
-            name: product.name,
-            img: productService.getImage(product, details).img
-        };
+    // Name and picture of a product, from the store or from the cart.
+    async describe(productId, inCart = this.getItem(productId)?.product) {
+        return productService.store?.products
+            .find(product => product.productId === productId) ||
+            (await productService.describe([inCart]))[0];
     }
 
     // Toast, "Added" on the button and a pop on the cart count.
     async confirmAdded(productId, title) {
-        const product = this.getItem(productId)?.product;
-
-        if (!product) return;
+        if (!this.getItem(productId)) return;
 
         markAdded(productId);
         popCartCount();
 
-        const viewCart = !document.getElementById('cart-page');
+        const { name, img } = await this.describe(productId);
 
-        showToast({ title, viewCart, ...await this.describe(product) });
+        showToast({
+            title, img, name: `${name} is in your cart.`, viewCart: true
+        });
     }
 
     changeQuantity(productId, change) {
@@ -259,7 +262,7 @@ class ShoppingCartService {
             [{ method: 'delete', path: `/products/${productId}` }],
             async () => {
                 const removed = this.removed = { productId, quantity };
-                const { name, img } = await this.describe(product);
+                const { name, img } = await this.describe(productId, product);
 
                 if (removed !== this.removed) return;
 

@@ -1,8 +1,8 @@
 // Search across every category, with suggestions and "Did you mean".
 
 const SEARCH_ALIASES = {
-    n64: "nintendo 64", gc: "gamecube", gcn: "gamecube", dc: "dreamcast",
-    ps: "playstation", ps2: "playstation 2", ps5: "playstation 5",
+    gc: "gamecube", gcn: "gamecube", gb: "game boy", vita: "ps vita",
+    ps: "playstation", psx: "ps1",
     botw: "breath of the wild", oot: "ocarina of time",
     gta: "grand theft auto", ff: "final fantasy", ssb: "super smash",
     cod: "call of duty", wow: "world of warcraft"
@@ -36,7 +36,8 @@ function searchProducts(products, text) {
         const name = plainText(product.name);
 
         const rest = plainText([
-            product.console, product.subCategory, product.categoryName
+            product.platform, PLATFORMS[product.platform]?.full,
+            product.family, product.subCategory, product.categoryName
         ].filter(Boolean).join(' '));
 
         return ` ${name} ${rest} ${name.replace(/ /g, '')}`;
@@ -82,7 +83,7 @@ function letterDistance(a, b) {
 
 function didYouMean(products, text) {
     const known = [...new Set(products.flatMap(product =>
-        plainText([product.name, product.subCategory, product.console]
+        plainText([product.name, product.subCategory, product.platform]
             .filter(Boolean).join(' ')
         ).split(/[^a-z0-9]+/)
     ))].filter(word => word.length > 3);
@@ -110,7 +111,10 @@ function didYouMean(products, text) {
 function searchStore() {
     const query = document.getElementById('store-search').value.trim();
 
-    if (query) loadCatalog(0, { query });
+    if (!query) return;
+
+    hideSuggestions();
+    goTo(addressFor('search', { q: query }));
 }
 
 // Escape closes the list until the shopper types again.
@@ -180,7 +184,7 @@ function handleSearchKeys(event) {
 
     const stops = [
         document.getElementById('store-search'),
-        ...list.querySelectorAll('button')
+        ...list.querySelectorAll('a, button')
     ];
 
     const change = event.key === 'ArrowDown' ? 1 : -1;

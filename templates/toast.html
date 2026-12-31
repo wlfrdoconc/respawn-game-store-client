@@ -2,7 +2,7 @@
 
     {{#img}}
     <span class="toast-image">
-        <img src="{{img}}" alt="" onerror="showBlankCover(this)">
+        <img src="{{img}}" alt="" onerror="showNoImage(this)">
     </span>
     {{/img}}
 
@@ -12,11 +12,11 @@
     </div>
 
     {{#viewCart}}
-    <button type="button" class="link-button" onclick="hideToast(); showCart()">View cart</button>
+    <button type="button" class="link" onclick="hideToast(); showCart()">View cart</button>
     {{/viewCart}}
 
     {{#undo}}
-    <button type="button" class="link-button" onclick="undoRemove()">Undo</button>
+    <button type="button" class="link" onclick="undoRemove()">Undo</button>
     {{/undo}}
 
     <button type="button" class="toast-close" onclick="hideToast()" aria-label="Dismiss">×</button>

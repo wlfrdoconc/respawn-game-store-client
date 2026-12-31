@@ -1,0 +1,44 @@
+{{#loading}}<p class="drawer-message" role="status">Getting your cart…</p>{{/loading}}
+
+{{#signedOut}}
+<div class="drawer-message">
+    <img src="images/branding/legend-face.webp" alt="" width="120" height="120">
+    <h3>Sign in to see your cart.</h3>
+    <p>Anything you added before is saved to your account.</p>
+    <button type="button" class="button button--full" onclick="showLoginForm()">Sign in</button>
+    <button type="button" class="button button--quiet button--full" onclick="showRegisterForm()">Create account</button>
+</div>
+{{/signedOut}}
+
+{{#offline}}
+<div class="drawer-message" role="alert">
+    <h3>The store isn’t answering.</h3>
+    <p>Your cart is safe. Give it a moment, then try again.</p>
+    <button type="button" class="button button--full" onclick="loadDrawer()">Try again</button>
+</div>
+{{/offline}}
+
+{{#empty}}
+<div class="drawer-message">
+    <img src="images/branding/legend-face.webp" alt="" width="120" height="120">
+    <h3>Your cart is empty.</h3>
+    <p>Pick something good and come back.</p>
+    <button type="button" class="button button--full" onclick="closeCart()">Keep shopping</button>
+</div>
+{{/empty}}
+
+{{#hasItems}}
+<div class="drawer-items">{{> cart-items}}</div>
+
+<div class="drawer-total">
+    <div class="summary-line">
+        <span>Subtotal</span>
+        <strong class="summary-total">{{subtotal}}</strong>
+    </div>
+    <a class="button button--full" href="#/checkout" data-focus-key="checkout" onclick="closeCart()">Check out</a>
+    <div class="cart-links">
+        <button type="button" class="link" onclick="closeCart()">Keep shopping</button>
+        <button type="button" class="text-button text-button--quiet" onclick="clearCart()" {{#placing}}disabled{{/placing}}>Clear cart</button>
+    </div>
+</div>
+{{/hasItems}}

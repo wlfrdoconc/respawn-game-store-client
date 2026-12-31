@@ -1,65 +1,45 @@
-// The parts around every page: category tabs, toasts and the animation switch.
+// The parts around every page: sections, toasts, cart buttons and the animation
+// switch.
 
-// Tabs are matched to API categories by name, so the ids can be anything.
-const STORE_TABS = [
-    { label: "Retro", category: "Retro Games" },
-    { label: "Console", category: "Console Games" },
-    { label: "PC", category: "PC Games" },
-    { label: "Accessories", category: "Gaming Accessories" }
-];
+// Every shop page and the API categories it covers. Categories are looked up by
+// name, so their ids can be anything.
+const SECTIONS = {
+    console: { label: "Console", categories: ["Console Games"] },
+    handheld: { label: "Handheld", categories: ["Handheld Games"] },
+    pc: { label: "PC", categories: ["PC Games"] },
+    systems: { label: "Systems", categories: ["Consoles", "Handheld Consoles"] },
+    accessories: { label: "Accessories", categories: ["Gaming Accessories"] },
+    collectibles: {
+        label: "Collectibles",
+        categories: ["Figurines & Collectibles", "Trading Cards"]
+    },
+    games: {
+        label: "All games",
+        categories: ["Console Games", "Handheld Games", "PC Games"]
+    },
+    retro: {
+        label: "Retro games",
+        categories: ["Console Games", "Handheld Games"],
+        only: product => product.retro
+    },
+    all: { label: "Everything", categories: [] }
+};
 
-let activeTab = null;
-let shownTabs = null;
-
-function renderCategoryTabs(categories) {
-    const tabs = STORE_TABS.flatMap(tab => {
-        const match = categories.find(c => c.name === tab.category);
-
-        return match
-            ? [{ label: tab.label, categoryId: match.categoryId }]
-            : [];
-    });
-
-    // Redrawing would drop keyboard focus, so only do it on a real change.
-    if (JSON.stringify(tabs) === JSON.stringify(shownTabs)) return;
-
-    shownTabs = tabs;
-
-    templateBuilder.build(
-        'category-tabs', { tabs }, 'category-tabs', markActiveTab
-    );
+function sectionOf(product) {
+    return Object.keys(SECTIONS).find(
+        key => SECTIONS[key].categories.includes(product.categoryName)
+    ) || 'all';
 }
 
-function tabLabel(categoryId) {
-    return shownTabs?.find(tab => tab.categoryId === categoryId)?.label ||
-        "Everything";
-}
-
-function retroCategoryId() {
-    return shownTabs?.find(tab => tab.label === "Retro")?.categoryId;
-}
-
-function markActiveTab() {
-    document.querySelectorAll('.category-tab').forEach(tab => {
-        if (Number(tab.dataset.categoryId) === activeTab) {
-            tab.setAttribute('aria-current', 'page');
+function markActiveSection(section) {
+    document.querySelectorAll('[data-section]').forEach(link => {
+        if (link.dataset.section === section) {
+            link.setAttribute('aria-current', 'page');
         }
         else {
-            tab.removeAttribute('aria-current');
+            link.removeAttribute('aria-current');
         }
     });
-}
-
-// 0 is "Everything". null shows the tabs with none of them picked.
-function showCategoryTabs(categoryId = null) {
-    activeTab = categoryId;
-    document.getElementById('category-tabs').hidden = false;
-    markActiveTab();
-}
-
-function hideCategoryTabs() {
-    activeTab = null;
-    document.getElementById('category-tabs').hidden = true;
 }
 
 /* Toasts */
@@ -69,10 +49,21 @@ let toastTimer;
 // toast: { title, name, img, viewCart, undo, bad }
 function showToast(toast) {
     clearTimeout(toastTimer);
+    moveToast();
 
     templateBuilder.build('toast', toast, 'errors');
 
     toastTimer = setTimeout(hideToast, 6000);
+}
+
+// Nothing outside an open cart can be clicked, so its messages go inside it.
+function moveToast() {
+    const place = document.querySelector('#cart-drawer [data-part="toast"]') ||
+        document.getElementById('toast-place');
+
+    const messages = document.getElementById('errors');
+
+    if (messages.parentElement !== place) place.append(messages);
 }
 
 function hideToast() {
@@ -85,30 +76,60 @@ function hideToast() {
 let addedProductId = null;
 let addedTimer;
 
-// Keeps every "Add to cart" button in step with what's in the cart.
-function updateAddButtons() {
-    document.querySelectorAll('.add-to-cart').forEach(button => {
-        const { name } = button.dataset;
-        const stock = Number(button.dataset.stock);
-        const productId = Number(button.dataset.productId);
+function addFromCard(button) {
+    addProductToCart(Number(button.closest('.buy').dataset.productId));
+}
 
-        const added = productId === addedProductId;
-        const full = cartService.getQuantity(productId) >= stock;
+function stepCart(button) {
+    changeCartQuantity(
+        Number(button.closest('.buy').dataset.productId),
+        Number(button.dataset.step)
+    );
+}
 
-        const fullLabel = stock === 1
-            ? "It’s in your cart"
-            : `All ${stock} in your cart`;
+// Keeps every "Add to cart" in step with what's in the cart. Once something is
+// in there, the button turns into a stepper.
+function updateBuyControls() {
+    document.querySelectorAll('.buy').forEach(box => {
+        const { name } = box.dataset;
+        const stock = Number(box.dataset.stock);
+        const quantity = cartService.getQuantity(Number(box.dataset.productId));
 
-        button.disabled = full;
-        button.classList.toggle('is-added', added);
+        const add = box.querySelector('[data-part="add"]');
+        const stepper = box.querySelector('[data-part="stepper"]');
+        const full = quantity >= stock;
 
-        button.textContent =
-            added ? "Added" : full ? fullLabel : "Add to cart";
+        // The small plus buttons have no stepper, so they stay a plus.
+        if (!stepper) {
+            add.disabled = full;
 
-        button.setAttribute(
-            'aria-label',
-            full ? `${name}: ${fullLabel}` : `Add ${name} to cart`
-        );
+            add.setAttribute('aria-label', full
+                ? `${name}: all ${stock} in your cart`
+                : `Add ${name} to cart`);
+            return;
+        }
+
+        const hadFocus = box.contains(document.activeElement);
+
+        add.hidden = quantity > 0;
+        stepper.hidden = quantity === 0;
+
+        stepper.querySelector('[data-part="count"]').textContent = quantity;
+        stepper.querySelector('[data-step="-1"]').disabled = quantity <= 1;
+        stepper.querySelector('[data-step="1"]').disabled = full;
+
+        // The control in use may have just been hidden or switched off.
+        const inUse = document.activeElement;
+
+        if (hadFocus && (!box.contains(inUse) ||
+            inUse.closest('[hidden], :disabled'))) {
+            const next = quantity === 0
+                ? add
+                : stepper.querySelector('[data-step="1"]:enabled') ||
+                    stepper.querySelector('button:enabled') || box;
+
+            next.focus({ preventScroll: true });
+        }
     });
 }
 
@@ -120,12 +141,10 @@ function markAdded(productId) {
     clearTimeout(addedTimer);
 
     addedProductId = productId;
-    updateAddButtons();
     updateProductBuy();
 
     addedTimer = setTimeout(() => {
         addedProductId = null;
-        updateAddButtons();
         updateProductBuy();
     }, 1600);
 }
@@ -160,20 +179,10 @@ function toggleMotion() {
     applyMotion();
 }
 
-function animationsAreOff() {
-    return document.documentElement.classList.contains('still') ||
-        matchMedia('(prefers-reduced-motion: reduce)').matches;
-}
-
 // Used by onerror on product images.
-function showBlankCover(image) {
+function showNoImage(image) {
     image.onerror = null;
-    image.src = 'images/v5/blank.webp';
-    image.parentElement.classList.remove('product-art--photo');
-    image.parentElement.classList.add('is-blank');
+    image.src = NO_IMAGE;
 }
 
-document.addEventListener('DOMContentLoaded', () => {
-    applyMotion();
-    renderCategoryTabs([]);
-});
+document.addEventListener('DOMContentLoaded', applyMotion);

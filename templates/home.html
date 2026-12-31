@@ -1,74 +1,81 @@
-{{#hasSlides}}
-<section class="hero" id="hero" aria-label="Featured games">
+<section class="wrap home-playing">
 
-    <div class="hero-scenes"><img id="hero-image" class="hero-image" alt=""></div>
-
-    <div class="hero-copy">
-        <p class="hero-meta" id="hero-meta"></p>
-        <h1 id="hero-title"></h1>
-        <p class="hero-line" id="hero-line"></p>
-        <p class="hero-price" id="hero-price"></p>
-        <button type="button" class="button hero-button" onclick="openHeroProduct()">Take a look</button>
-        <button type="button" class="link-button" id="hero-more" onclick="openHeroConsole()"></button>
-    </div>
-
-    {{#hasYears}}
-    <div class="year-picker" role="group" aria-label="Pick a year">
-        <button type="button" class="year-arrow" onclick="showHeroSlide(heroIndex - 1, true)" aria-label="Earlier">
-            {{> icon-left}}
-        </button>
-        {{#slides}}
-        <button type="button" class="year-button" data-slide="{{index}}"
-                aria-label="{{year}}: {{title}}"
-                onclick="showHeroSlide(Number(this.dataset.slide), true)">{{year}}</button>
-        {{/slides}}
-        <button type="button" class="year-arrow year-pause" onclick="toggleHeroPause(this)" aria-label="Pause the slideshow">
-            {{> icon-pause}}{{> icon-play}}
-        </button>
-        <button type="button" class="year-arrow" onclick="showHeroSlide(heroIndex + 1, true)" aria-label="Later">
-            {{> icon-right}}
-        </button>
-    </div>
-    {{/hasYears}}
-
-</section>
-{{/hasSlides}}
-
-{{#hasTiles}}
-<section class="console-tiles" aria-label="Shop by console">
-    {{#tiles}}
-    <button type="button" class="console-tile" data-console="{{console}}"
-            onclick="loadConsole(this.dataset.console)">
-        <span class="console-tile-art"><img src="images/v5/{{image}}" alt=""></span>
-        <span class="console-tile-name">{{console}}</span>
-    </button>
-    {{/tiles}}
-</section>
-{{/hasTiles}}
-
-{{#retroId}}
-<button type="button" class="retro-shelf" data-category-id="{{retroId}}"
-        onclick="loadCatalog(Number(this.dataset.categoryId))"
-        aria-label="Shop all retro games">
-    <img src="images/v5/wall.webp" alt="">
-</button>
-{{/retroId}}
-
-{{#rows}}
-<section class="section {{theme}}">
-
-    <div class="section-heading">
+    <div class="home-heading">
         <div>
-            <h2>{{title}}</h2>
-            <p>{{line}}</p>
+            <h2>What are we playing?</h2>
+            <p class="knight-says">
+                <img src="images/branding/legend-face.webp" alt="" width="30" height="30">
+                <span id="home-line" role="status"></span>
+            </p>
         </div>
-        <button type="button" class="link-button" data-category-id="{{categoryId}}"
-                onclick="loadCatalog(Number(this.dataset.categoryId))">{{allLabel}}</button>
+
+        <div class="home-tabs" role="group" aria-label="Browse by">
+            {{#tabs}}
+            <button type="button" class="home-tab" data-tab="{{id}}" aria-pressed="false"
+                    onclick="showHomeTab(this.dataset.tab)">{{label}}</button>
+            {{/tabs}}
+        </div>
     </div>
 
-    <div class="product-grid product-grid--{{columns}}">
-        {{> product}}
-    </div>
+    <div class="product-grid" id="home-products"></div>
 
 </section>
-{{/rows}}
+
+{{#hasRetro}}
+<section class="retro">
+    <div class="wrap">
+
+        <div class="retro-heading">
+            <h2>Blow on the cartridge first</h2>
+            <a class="link" href="#/retro">All retro games</a>
+        </div>
+
+        <div class="shelf">
+            {{#retro}}
+            <article class="shelf-item">
+                <a class="shelf-art" href="#/product/{{productId}}" tabindex="-1" aria-hidden="true">
+                    <img src="{{img}}" alt="" onerror="showNoImage(this)">
+                </a>
+                <div class="shelf-board"><strong>{{cost}}</strong></div>
+                <div class="shelf-label">
+                    <div>
+                        <h3><a href="#/product/{{productId}}">{{name}}</a></h3>
+                        <p>{{meta}}</p>
+                    </div>
+                    <div class="buy" data-product-id="{{productId}}" data-stock="{{stock}}" data-name="{{name}}">
+                        <button type="button" class="plus-button plus-button--white" data-part="add"
+                                aria-label="Add {{name}} to cart" onclick="addFromCard(this)">{{> icon-plus}}</button>
+                    </div>
+                </div>
+            </article>
+            {{/retro}}
+        </div>
+
+    </div>
+</section>
+{{/hasRetro}}
+
+<div class="wrap home-lists">
+    {{#lists}}
+    <section class="home-list">
+        <h2>{{title}}</h2>
+        <p>{{line}}</p>
+
+        {{#products}}
+        <div class="home-list-item">
+            <a class="home-list-art" href="#/product/{{productId}}" tabindex="-1" aria-hidden="true">
+                <img src="{{img}}" alt="" onerror="showNoImage(this)">
+            </a>
+            <div class="home-list-text">
+                <a href="#/product/{{productId}}">{{name}}</a>
+                <span>{{cost}}</span>
+            </div>
+            <div class="buy" data-product-id="{{productId}}" data-stock="{{stock}}" data-name="{{name}}">
+                <button type="button" class="plus-button" data-part="add"
+                        aria-label="Add {{name}} to cart" onclick="addFromCard(this)">{{> icon-plus}}</button>
+            </div>
+        </div>
+        {{/products}}
+    </section>
+    {{/lists}}
+</div>

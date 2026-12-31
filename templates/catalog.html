@@ -7,7 +7,7 @@
         <label class="sort" data-part="sort">
             Sort
             <select class="field" onchange="setSort(this.value)">
-                <option value="featured">Featured</option>
+                <option value="featured">{{firstSort}}</option>
                 <option value="up">Price: low to high</option>
                 <option value="down">Price: high to low</option>
                 <option value="old">Oldest first</option>
@@ -20,9 +20,14 @@
 
         <aside class="filters" data-part="sidebar" aria-label="Filters">
 
-            <fieldset data-part="consoles">
-                <legend>Console or gear</legend>
-                <div data-part="consoles-list"></div>
+            <fieldset data-part="platforms">
+                <legend>Platform</legend>
+                <div class="filter-list" data-part="platforms-list"></div>
+            </fieldset>
+
+            <fieldset data-part="genres">
+                <legend>{{genreLabel}}</legend>
+                <div class="filter-list" data-part="genres-list"></div>
             </fieldset>
 
             <fieldset>
@@ -37,7 +42,7 @@
                 </div>
                 <p class="field-error" data-part="price-error" role="alert" hidden>
                     The first price is higher than the second, so we’re ignoring both.
-                    <button type="button" class="link-button" onclick="swapPrices()">Swap them?</button>
+                    <button type="button" class="link" onclick="swapPrices()">Swap them?</button>
                 </p>
             </fieldset>
 
@@ -46,11 +51,6 @@
                        onchange="setFilters({ inStock: this.checked })">
                 <span>Only what’s in stock</span>
             </label>
-
-            <fieldset data-part="genres">
-                <legend>Type</legend>
-                <div data-part="genres-list"></div>
-            </fieldset>
 
         </aside>
 

@@ -1,0 +1,68 @@
+<div class="page-heading">
+    <h1>Check out</h1>
+    <span>{{count}}</span>
+</div>
+
+<div class="checkout-layout">
+
+    <section class="panel" aria-label="Your cart">
+        {{> cart-items}}
+
+        <div class="cart-links">
+            <a class="link" href="#/games">Keep shopping</a>
+            <button type="button" class="text-button text-button--quiet" onclick="clearCart()" {{#placing}}disabled{{/placing}}>Clear cart</button>
+        </div>
+    </section>
+
+    <aside class="panel summary" aria-label="Your order">
+
+        <div class="summary-line">
+            <span>Subtotal</span>
+            <strong class="summary-total">{{subtotal}}</strong>
+        </div>
+
+        <hr>
+
+        <div class="summary-line">
+            <h2>Shipping to</h2>
+            {{#addressOk}}<a class="link" href="#/profile?then=checkout" aria-label="Change address">Change</a>{{/addressOk}}
+        </div>
+
+        {{#addressOk}}
+        <address>{{#shipTo}}{{shipTo}}<br>{{/shipTo}}{{address}}<br>{{city}}, {{state}} {{zip}}</address>
+        {{/addressOk}}
+
+        {{#addressBad}}
+        <p class="summary-missing">{{missingText}} We’ll bring you right back here.</p>
+        <a class="button button--quiet button--full" href="#/profile?then=checkout">Add address</a>
+        {{/addressBad}}
+
+        <div class="summary-order">
+
+            {{#failed}}
+            <p class="cart-problem" role="alert">Your order didn’t go through. Nothing was sent, and your cart is still here.</p>
+            {{/failed}}
+
+            {{#changed}}
+            <p class="cart-problem" role="alert">Your cart changed since you opened this page. Check it, then order.</p>
+            {{/changed}}
+
+            {{#uncertain}}
+            <div class="uncertain" role="alert">
+                <strong>We’re not sure your order went through.</strong><br>
+                The store stopped answering while we were placing it. Please don’t order again until we’ve checked, or you could get two.
+            </div>
+            {{/uncertain}}
+
+            <button type="button" id="place-order-button" class="button button--full button--large"
+                    data-focus-key="place-order" onclick="placeOrder()" {{#orderOff}}disabled{{/orderOff}}>{{orderLabel}}</button>
+
+            {{#why}}<p class="summary-why">{{why}}</p>{{/why}}
+
+            <p class="summary-note">A demo store. No payment is collected.</p>
+
+        </div>
+
+    </aside>
+
+</div>

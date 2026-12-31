@@ -1,267 +1,118 @@
 {
-  "Super Mario 64": {
-    "console": "Nintendo 64",
-    "year": 1996,
-    "image": "sm64.webp"
-  },
-  "Wave Race 64": {
-    "console": "Nintendo 64",
-    "year": 1996,
-    "image": "wave.webp"
-  },
-  "Pilotwings 64": {
-    "console": "Nintendo 64",
-    "year": 1996,
-    "image": "pilot.webp"
-  },
-  "Mario Kart 64": {
-    "console": "Nintendo 64",
-    "year": 1997,
-    "image": "mk64.webp"
-  },
-  "GoldenEye 007": {
-    "console": "Nintendo 64",
-    "year": 1997,
-    "image": "golden.webp"
-  },
-  "Star Fox 64": {
-    "console": "Nintendo 64",
-    "year": 1997,
-    "image": "fox.webp"
-  },
-  "The Legend of Zelda: Ocarina of Time": {
-    "console": "Nintendo 64",
-    "year": 1998,
-    "image": "oot.webp"
-  },
-  "Banjo-Kazooie": {
-    "console": "Nintendo 64",
-    "year": 1998,
-    "image": "banjo.webp"
-  },
-  "F-Zero X": {
-    "console": "Nintendo 64",
-    "year": 1998,
-    "image": "fzero.webp"
-  },
-  "Super Smash Bros.": {
-    "console": "Nintendo 64",
-    "year": 1999,
-    "image": "smash.webp"
-  },
-  "Sonic Adventure": {
-    "console": "Dreamcast",
-    "year": 1999,
-    "image": "sonic.webp"
-  },
-  "Soulcalibur": {
-    "console": "Dreamcast",
-    "year": 1999,
-    "image": "soul.webp"
-  },
-  "Halo: Combat Evolved": {
-    "console": "Xbox",
-    "year": 2001,
-    "image": "haloce.webp"
-  },
-  "Super Smash Bros. Melee": {
-    "console": "GameCube",
-    "year": 2001,
-    "image": "melee.webp"
-  },
-  "Final Fantasy X": {
-    "console": "PlayStation 2",
-    "year": 2001,
-    "image": "ffx.webp"
-  },
-  "Katamari Damacy": {
-    "console": "PlayStation 2",
-    "year": 2004,
-    "image": "katamari.webp"
-  },
-  "Halo 2": {
-    "console": "Xbox",
-    "year": 2004,
-    "image": "halo2.webp"
-  },
-  "Metroid Prime 2: Echoes": {
-    "console": "GameCube",
-    "year": 2004,
-    "image": "prime2.webp"
-  },
   "The Legend of Zelda: Breath of the Wild": {
-    "console": "Switch",
-    "year": 2017,
-    "image": "zelda.webp"
+    "platform": "Switch",
+    "year": 2017
   },
   "Super Mario Odyssey": {
-    "console": "Switch",
-    "year": 2017,
-    "image": "odyssey.webp"
+    "platform": "Switch",
+    "year": 2017
   },
   "God of War": {
-    "console": "PlayStation",
-    "year": 2018,
-    "image": "gow.webp"
+    "family": "PlayStation",
+    "year": 2018
   },
   "Halo Infinite": {
-    "console": "Xbox",
-    "year": 2021,
-    "image": "halo.webp"
+    "platform": "Xbox Series X",
+    "year": 2021
   },
   "Spider-Man: Miles Morales": {
-    "console": "PlayStation",
-    "year": 2020,
-    "image": "spider.webp"
+    "platform": "PS5",
+    "year": 2020
   },
   "Mario Kart World": {
-    "console": "Switch",
-    "year": 2025,
-    "image": "mkw.webp"
+    "platform": "Switch 2",
+    "year": 2025
   },
   "Forza Horizon 5": {
-    "console": "Xbox",
-    "year": 2021,
-    "image": "forza.webp"
+    "platform": "Xbox Series X",
+    "year": 2021
   },
   "Animal Crossing: New Horizons": {
-    "console": "Switch",
-    "year": 2020,
-    "image": "ac.webp"
+    "platform": "Switch",
+    "year": 2020
   },
   "Metroid Dread": {
-    "console": "Switch",
-    "year": 2021,
-    "image": "metroid.webp"
+    "platform": "Switch",
+    "year": 2021
   },
   "Elden Ring": {
-    "console": "Xbox",
-    "year": 2022,
-    "image": "elden.webp"
+    "platform": "Xbox Series X",
+    "year": 2022
   },
   "Horizon Forbidden West": {
-    "console": "PlayStation",
-    "year": 2022,
-    "image": "horizon.webp"
+    "platform": "PS4",
+    "year": 2022
   },
   "The Last of Us Part II": {
-    "console": "PlayStation",
-    "year": 2020,
-    "image": "tlou.webp"
+    "family": "PlayStation",
+    "year": 2020
   },
   "Hogwarts Legacy": {
-    "console": "Switch",
-    "year": 2023,
-    "image": "hogwarts.webp"
+    "platform": "Switch 2",
+    "year": 2023
   },
   "Street Fighter 6": {
-    "console": "Switch",
-    "year": 2023,
-    "image": "sf6.webp"
+    "platform": "Switch 2",
+    "year": 2023
   },
   "Starfield": {
-    "console": "Xbox",
-    "year": 2023,
-    "image": "starfield.webp"
+    "platform": "Xbox Series X",
+    "year": 2023
   },
   "Cyberpunk 2077": {
-    "console": "PC",
-    "year": 2020,
-    "image": "cyber.webp"
+    "platform": "PC",
+    "year": 2020
   },
   "The Witcher 3: Wild Hunt": {
-    "console": "PC",
-    "year": 2015,
-    "image": "witcher.webp"
+    "platform": "PC",
+    "year": 2015
   },
   "Minecraft Java Edition": {
-    "console": "PC",
-    "year": 2011,
-    "image": "minecraft.webp"
+    "platform": "PC",
+    "year": 2011
   },
   "Diablo IV": {
-    "console": "PC",
-    "year": 2023,
-    "image": "diablo.webp"
+    "platform": "PC",
+    "year": 2023
   },
   "Stardew Valley": {
-    "console": "PC",
-    "year": 2016,
-    "image": "stardew.webp"
+    "platform": "PC",
+    "year": 2016
   },
   "Red Dead Redemption 2": {
-    "console": "PC",
-    "year": 2019,
-    "image": "rdr2.webp"
+    "platform": "PC",
+    "year": 2019
   },
   "Among Us": {
-    "console": "PC",
-    "year": 2018,
-    "image": "among.webp"
+    "platform": "PC",
+    "year": 2018
   },
   "Grand Theft Auto V": {
-    "console": "PC",
-    "year": 2015,
-    "image": null
+    "platform": "PC",
+    "year": 2015
   },
   "World of Warcraft": {
-    "console": "PC",
-    "year": 2004,
-    "image": "wow.webp"
+    "platform": "PC",
+    "year": 2004
   },
   "Counter-Strike 2": {
-    "console": "PC",
-    "year": 2023,
-    "image": "cs2.webp"
+    "platform": "PC",
+    "year": 2023
   },
   "Overwatch 2": {
-    "console": "PC",
-    "year": 2022,
-    "image": "ow2.webp"
+    "platform": "PC",
+    "year": 2022
   },
   "Fall Guys": {
-    "console": "PC",
-    "year": 2020,
-    "image": "fall.webp"
+    "platform": "PC",
+    "year": 2020
   },
   "League of Legends": {
-    "console": "PC",
-    "year": 2009,
-    "image": "lol.webp"
+    "platform": "PC",
+    "year": 2009
   },
-  "Xbox Wireless Controller": {
-    "console": "Controllers",
-    "year": null,
-    "image": "xbox-controller.webp"
-  },
-  "PlayStation 5 DualSense Controller": {
-    "console": "Controllers",
-    "year": null,
-    "image": "ps5-controller.webp"
-  },
-  "Nintendo Pro Controller": {
-    "console": "Controllers",
-    "year": null,
-    "image": "switch-pro-controller.webp"
-  },
-  "SteelSeries Arctis 7P Headset": {
-    "console": "Headsets and mics",
-    "year": null,
-    "image": "steelseries-headset.webp"
-  },
-  "HyperX Cloud II Headset": {
-    "console": "Headsets and mics",
-    "year": null,
-    "image": "hyperx-headset.webp"
-  },
-  "Blue Yeti USB Microphone": {
-    "console": "Headsets and mics",
-    "year": null,
-    "image": "blue-yeti-mic.webp"
-  },
-  "Nintendo Switch Carrying Case": {
-    "console": "Cases",
-    "year": null,
-    "image": "switch-case.webp"
+  "Call of Duty: Modern Warfare III": {
+    "platform": "Xbox Series X",
+    "year": 2023
   }
 }

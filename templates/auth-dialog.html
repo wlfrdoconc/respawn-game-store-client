@@ -1,6 +1,6 @@
 <div class="auth">
 
-    <div class="auth-art"><img src="{{image}}" alt="" onerror="showBlankCover(this)"></div>
+    <div class="auth-art{{#hasItem}} auth-art--item{{/hasItem}}"><img src="{{image}}" alt="" onerror="showNoImage(this)"></div>
 
     <form class="auth-form" data-mode="{{#create}}create{{/create}}{{#signin}}signin{{/signin}}"
           novalidate onsubmit="submitAuth(this); return false;" onkeyup="checkCapsLock(event)">
@@ -23,7 +23,7 @@
             <div class="password-field">
                 <input class="field" id="auth-password" type="password" data-password
                        autocomplete="{{passwordHint}}" aria-describedby="auth-password-error">
-                <button type="button" class="link-button" aria-pressed="false"
+                <button type="button" class="link" aria-pressed="false"
                         aria-label="Show password" onclick="toggleAuthPassword(this)">Show</button>
             </div>
             <span class="field-error" id="auth-password-error" role="alert"></span>
@@ -42,8 +42,8 @@
         <button type="submit" class="button button--full">{{button}}</button>
 
         <p class="auth-switch">
-            {{#signin}}New here? <button type="button" class="link-button" onclick="switchAuthMode('create')">Create an account</button>{{/signin}}
-            {{#create}}Have an account? <button type="button" class="link-button" onclick="switchAuthMode('signin')">Sign in</button>{{/create}}
+            {{#signin}}New here? <button type="button" class="link" onclick="switchAuthMode('create')">Create an account</button>{{/signin}}
+            {{#create}}Have an account? <button type="button" class="link" onclick="switchAuthMode('signin')">Sign in</button>{{/create}}
         </p>
 
     </form>

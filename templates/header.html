@@ -1,15 +1,22 @@
 <div class="site-header">
 
-    <button type="button" class="wordmark" onclick="loadHome()" aria-label="Respawn home">
-        respawn{{> icon-dot}}
-    </button>
+    <a class="wordmark" href="#/" aria-label="Respawn home">respawn.</a>
+
+    <nav class="site-nav" aria-label="Main">
+        <a href="#/console" data-section="console">Console</a>
+        <a href="#/handheld" data-section="handheld">Handheld</a>
+        <a href="#/pc" data-section="pc">PC</a>
+        <a href="#/systems" data-section="systems">Systems</a>
+        <a href="#/accessories" data-section="accessories">Accessories</a>
+        <a href="#/collectibles" data-section="collectibles">Collectibles</a>
+    </nav>
 
     <form class="site-search" role="search" onsubmit="searchStore(); return false;"
           onkeydown="handleSearchKeys(event)" onfocusout="handleSearchBlur(event)">
         {{> icon-search}}
         <input type="search" id="store-search"
                aria-label="Search games and gear"
-               placeholder="Search games, consoles or genres"
+               placeholder="Try “Zelda”, “N64” or “racing”"
                autocomplete="off"
                oninput="showSuggestions(true)" onfocus="showSuggestions()">
         <div id="suggestions" class="suggestions" hidden></div>
@@ -18,7 +25,7 @@
     <div class="header-actions">
 
         {{#loggedin}}
-        <button type="button" class="text-button" onclick="editProfile()">Hi, {{displayName}}</button>
+        <a class="text-button header-name" href="#/profile">Hi, {{displayName}}</a>
         <button type="button" class="text-button text-button--quiet" onclick="signOut()">Sign out</button>
         {{/loggedin}}
 
@@ -27,7 +34,6 @@
         {{/loggedout}}
 
         <button type="button" class="text-button cart-button" onclick="showCart()">
-            {{> icon-cart}}
             Cart <span id="cart-items" class="cart-count">0</span>
         </button>
 

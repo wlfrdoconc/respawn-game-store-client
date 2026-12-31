@@ -2,14 +2,10 @@
 
 let productPage = null;
 
-async function showProductDetail(productId) {
-    if (!canLeavePage(() => showProductDetail(productId))) return;
-
+async function drawProduct(productId) {
     const root = startPage('product-page');
 
     root.className = 'page';
-    showCategoryTabs();
-    hideSuggestions();
 
     const timer = showLoadingSoon(
         root, '<p class="loading-text" role="status">Getting it off the shelf…</p>'
@@ -18,8 +14,6 @@ async function showProductDetail(productId) {
     try {
         const store = await productService.getStore();
 
-        renderCategoryTabs(store.categories);
-
         if (!root.isConnected) return;
 
         const product = store.products.find(
@@ -27,56 +21,57 @@ async function showProductDetail(productId) {
         );
 
         if (!product) {
-            return await showDotMessage(root, {
+            return await showMessage(root, {
                 level: 1,
-                image: "dot-lost.webp",
-                alt: "Dot hiding between two blocks",
-                title: "That game isn’t here anymore.",
+                title: "That one isn’t here anymore.",
                 text: "The link might be old, or we stopped selling it. Search for it, or have a look around.",
-                actions: [{ label: "See everything", action: "loadCatalog()" }]
+                actions: [{ label: "See everything", address: "#/all" }]
             });
         }
 
-        const isGear = product.categoryName === "Gaming Accessories";
+        const section = sectionOf(product);
+
+        // Going back to the list keeps the filters it had.
+        const cameFrom = catalog?.products?.some(
+            item => item.productId === productId
+        );
 
         const similar = store.products.filter(item =>
-            item.productId !== productId && (product.console
-                ? item.console === product.console
+            item.productId !== productId && (product.platform
+                ? item.platform === product.platform
                 : item.categoryId === product.categoryId &&
                   item.subCategory === product.subCategory)
-        ).slice(0, 4);
-
-        const categoryLabel = STORE_TABS.find(
-            tab => tab.category === product.categoryName
-        )?.label || product.categoryName;
+        ).slice(0, 5);
 
         const html = await templateBuilder.render('product-detail', {
             ...product,
-            categoryLabel,
-            showConsole: Boolean(product.console) &&
-                product.console !== categoryLabel,
+            backAddress: cameFrom ? catalogAddress() : addressFor(section),
+            backLabel: cameFrom ? catalog.title : SECTIONS[section].label,
+            platformAddress: product.platform &&
+                addressFor('all', { platform: product.platform }),
+            genreLabel: product.isGame ? "Genre" : "Type",
             products: similar,
             hasSimilar: similar.length > 0,
-            similarTitle: isGear || !product.console
-                ? "More like this"
-                : `More for ${product.console}`
-        }, ['product']);
+            similarTitle: product.platform
+                ? `More for ${product.platform}`
+                : "More like this"
+        }, ['product', 'buy']);
 
         if (!root.isConnected) return;
 
+        document.title = `${product.name} | Respawn`;
         root.innerHTML = html;
         productPage = { root, product, quantity: 1 };
 
-        showCategoryTabs(product.categoryId);
+        markActiveSection(section);
         updateProductBuy();
-        updateAddButtons();
+        updateBuyControls();
+        pageReady();
     }
     catch (error) {
         console.error(error);
 
-        if (root.isConnected) {
-            showStoreOffline(root, `showProductDetail(${Number(productId)})`);
-        }
+        if (root.isConnected) showStoreOffline(root);
     }
     finally {
         clearTimeout(timer);
@@ -135,22 +130,4 @@ async function addProductFromPage() {
         productPage.quantity = 1;
         updateProductBuy();
     }
-}
-
-/* The photo leans towards the pointer */
-
-function tiltPhoto(event) {
-    if (animationsAreOff()) return;
-
-    const stage = event.currentTarget;
-    const box = stage.getBoundingClientRect();
-    const x = (event.clientX - box.left) / box.width - 0.5;
-    const y = (event.clientY - box.top) / box.height - 0.5;
-
-    stage.querySelector('img').style.transform =
-        `perspective(900px) rotateY(${x * 26}deg) rotateX(${-y * 16}deg)`;
-}
-
-function straightenPhoto(event) {
-    event.currentTarget.querySelector('img').style.transform = "";
 }

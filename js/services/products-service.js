@@ -1,11 +1,35 @@
 let productService;
 
-// Empty files, or photos of a different product. Use the blank cover instead.
-const UNUSABLE_PHOTOS = [
-    "no-image.jpg", "gta-5.jpg", "valorant.jpg",
-    "gears-5.jpg", "baldurs-gate-3.jpg", "total-war-wh3.jpg",
-    "elgato-streamdeck.jpg", "gaming-chair.jpg", "gaming-desk.jpg"
-];
+const NO_IMAGE = 'images/products/no-image.jpg';
+
+// How platforms are written at the end of a product name, as in
+// "Super Metroid (SNES)". "launched" is the US year, for "Oldest first".
+const PLATFORMS = {
+    "Game Boy": { family: "Nintendo", launched: 1989, retro: true },
+    "SNES": { family: "Nintendo", launched: 1991, retro: true, full: "Super Nintendo" },
+    "PS1": { family: "PlayStation", launched: 1995, retro: true, full: "PlayStation 1" },
+    "N64": { family: "Nintendo", launched: 1996, retro: true, full: "Nintendo 64" },
+    "Game Boy Color": { family: "Nintendo", launched: 1998, retro: true, full: "GBC" },
+    "PS2": { family: "PlayStation", launched: 2000, retro: true, full: "PlayStation 2" },
+    "GBA": { family: "Nintendo", launched: 2001, retro: true, full: "Game Boy Advance" },
+    "GameCube": { family: "Nintendo", launched: 2001, retro: true, full: "Nintendo GameCube" },
+    "Xbox": { family: "Xbox", launched: 2001, retro: true },
+    "DS": { family: "Nintendo", launched: 2004, full: "Nintendo DS" },
+    "PSP": { family: "PlayStation", launched: 2005, full: "PlayStation Portable" },
+    "Xbox 360": { family: "Xbox", launched: 2005 },
+    "PS3": { family: "PlayStation", launched: 2006, full: "PlayStation 3" },
+    "Wii": { family: "Nintendo", launched: 2006 },
+    "3DS": { family: "Nintendo", launched: 2011, full: "Nintendo 3DS" },
+    "PS Vita": { family: "PlayStation", launched: 2012, full: "PlayStation Vita" },
+    "Wii U": { family: "Nintendo", launched: 2012 },
+    "PS4": { family: "PlayStation", launched: 2013, full: "PlayStation 4" },
+    "Xbox One": { family: "Xbox", launched: 2013 },
+    "Switch": { family: "Nintendo", launched: 2017, full: "Nintendo Switch" },
+    "PS5": { family: "PlayStation", launched: 2020, full: "PlayStation 5" },
+    "Xbox Series X": { family: "Xbox", launched: 2020 },
+    "Switch 2": { family: "Nintendo", launched: 2025, full: "Nintendo Switch 2" },
+    "PC": { family: "PC" }
+};
 
 // For sums, where "Free" would read oddly.
 function formatTotal(amount) {
@@ -24,8 +48,8 @@ class ProductService {
     // The last answer from getStore(), for things like search suggestions.
     store = null;
 
-    // Console, year and new image for each product, keyed by exact name.
-    // The store still works without it, so a failure is only logged.
+    // Platform and year for the original products, keyed by exact name, because
+    // the API has no field for either. A failure here is only logged.
     loadDetails() {
         this.detailsRequest ??= axios
             .get('js/data/product-details.json')
@@ -39,32 +63,27 @@ class ProductService {
         return this.detailsRequest;
     }
 
-    getImage(product, details) {
-        const image = details[product.name]?.image;
+    // "Super Metroid (SNES)" becomes "Super Metroid" and "SNES". Other brackets,
+    // such as "(Indigo)", are part of the name.
+    splitName(fullName) {
+        const [, name, platform] = fullName.match(/^(.*) \(([^()]+)\)$/) || [];
 
-        if (image) {
-            return { img: `images/v5/${image}`, isPhoto: false, isBlank: false };
-        }
-
-        if (!product.imageUrl || UNUSABLE_PHOTOS.includes(product.imageUrl)) {
-            return { img: 'images/v5/blank.webp', isPhoto: false, isBlank: true };
-        }
-
-        return {
-            img: `images/products/${encodeURIComponent(product.imageUrl)}`,
-            isPhoto: true,
-            isBlank: false
-        };
+        return PLATFORMS[platform]
+            ? { name, platform }
+            : { name: fullName, platform: null };
     }
 
-    // Adds everything a product card shows to a product from the API.
+    // Adds everything the pages show to a product from the API.
     prepare(product, categories, details) {
-        const { console: madeFor = "", year = null } =
-            details[product.name] || {};
+        const known = details[product.name] || {};
+        const { name, platform: ending } = this.splitName(product.name);
 
         const categoryName = categories.find(category =>
             category.categoryId === product.categoryId
         )?.name || "";
+
+        const platform = ending || known.platform ||
+            (categoryName === "PC Games" ? "PC" : null);
 
         const stock = Number(product.stock);
         const out = stock <= 0;
@@ -72,18 +91,26 @@ class ProductService {
 
         return {
             ...product,
-            ...this.getImage(product, details),
-
-            price: Number(product.price),
-            stock,
+            name,
+            platform,
+            family: PLATFORMS[platform]?.family || known.family || null,
+            retro: Boolean(PLATFORMS[platform]?.retro),
+            year: known.year || null,
+            age: known.year || PLATFORMS[platform]?.launched || 9999,
 
             categoryName,
-            console: madeFor,
-            year,
+            meta: platform || categoryName,
+            isGame: ["Console Games", "Handheld Games", "PC Games"]
+                .includes(categoryName),
 
-            meta: [madeFor || categoryName, year].filter(Boolean).join(", "),
+            img: product.imageUrl
+                ? `images/products/${encodeURIComponent(product.imageUrl)}`
+                : NO_IMAGE,
+
+            price: Number(product.price),
             cost: formatPrice(product.price),
 
+            stock,
             out,
             low,
             buy: !out,
@@ -101,25 +128,42 @@ class ProductService {
             this.loadDetails()
         ]);
 
-        // Same order as the tabs: retro, console, PC, then accessories.
-        const place = product => {
-            const index = STORE_TABS.findIndex(
-                tab => tab.category === product.categoryName
-            );
-
-            return index === -1 ? STORE_TABS.length : index;
-        };
-
         this.store = {
             categories: categories.data,
-            products: products.data
-                .map(product =>
-                    this.prepare(product, categories.data, details)
-                )
-                .sort((a, b) => place(a) - place(b))
+            details,
+            products: products.data.map(product =>
+                this.prepare(product, categories.data, details)
+            )
         };
 
         return this.store;
+    }
+
+    // Filters by category, genre and price in the API. It takes one category and
+    // one genre at a time, so several choices mean several requests.
+    async find({ categoryIds = [], genres = [], min = null, max = null }) {
+        const { categories, details } = this.store;
+
+        const requests = (categoryIds.length ? categoryIds : [null])
+            .flatMap(cat => (genres.length ? genres : [null])
+                .map(subCategory => axios.get(`${config.baseUrl}/products`, {
+                    params: { cat, subCategory, minPrice: min, maxPrice: max }
+                }))
+            );
+
+        return (await Promise.all(requests))
+            .flatMap(response => response.data)
+            .map(product => this.prepare(product, categories, details))
+            .sort((a, b) => a.productId - b.productId);
+    }
+
+    // The same details for products that arrive inside a cart or an order.
+    async describe(products) {
+        const { categories, details } = this.store || await this.getStore();
+
+        return products.map(
+            product => this.prepare(product, categories, details)
+        );
     }
 }
 

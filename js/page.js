@@ -1,9 +1,13 @@
-// Helpers every page uses: starting a page, Dot's messages, dialogs and the
-// unsaved changes check.
+// Helpers every page uses: starting a page, messages, dialogs and the unsaved
+// changes check.
+
+const HOME_TITLE = "Respawn | Great games never get old";
 
 // Swaps in a fresh page. After an await, check root.isConnected before drawing,
 // so a slow answer never lands on top of a page the shopper has moved on to.
-function startPage(id) {
+function startPage(id, title) {
+    document.title = title ? `${title} | Respawn` : HOME_TITLE;
+
     const main = document.getElementById('main');
     const hadFocus = main.contains(document.activeElement);
     const root = document.createElement('div');
@@ -41,31 +45,36 @@ function redraw(root, html) {
         ? same.parentElement.querySelector('button:not(:disabled)')
         : same;
 
-    (target || document.getElementById('main'))
+    (target || focusPlace())
         .focus({ preventScroll: true });
 }
 
-/* Dot's messages. Actions are written here in the code, never from user input. */
+/* Messages from the knight. Actions are written in the code, never typed by a user. */
 
-async function showDotMessage(root, message) {
-    const html = await templateBuilder.render('dot-message', {
-        level: 2, heading: "", role: "", didYouMean: "", actions: [], ...message
+// actions: { label, address } for a link, or { label, action } for a button
+async function showMessage(root, message) {
+    const html = await templateBuilder.render('message', {
+        level: 2, heading: "", role: "", didYouMean: "", ...message,
+        actions: (message.actions || []).map(
+            action => ({ address: "", action: "", outline: false, ...action })
+        )
     });
 
-    if (root.isConnected) root.innerHTML = html;
+    if (!root.isConnected) return;
+
+    root.innerHTML = html;
+    pageReady();
 }
 
-function showStoreOffline(root, retry, heading = "") {
+function showStoreOffline(root, heading = "") {
     root.classList.add('page');
 
-    return showDotMessage(root, {
-        image: "dot-sleep.webp",
-        alt: "Dot asleep next to an unplugged cable",
+    return showMessage(root, {
         role: "alert",
         heading,
         title: "The store isn’t answering.",
         text: "It’s us, not you. Your cart is safe. Give it a moment, then try again.",
-        actions: [{ label: "Try again", action: retry }]
+        actions: [{ label: "Try again", action: "openPage()" }]
     });
 }
 
@@ -75,18 +84,23 @@ function isSignedOutError(error) {
 
 /* Dialogs. The browser's own dialog handles Escape, focus and the page behind. */
 
-let dialogOpener = null;
+// host is the element it goes in. Opening a second one in the same place replaces
+// the first.
+function openDialog(html, {
+    label, className = "dialog", host = 'login', opener, onClose
+} = {}) {
+    const place = document.getElementById(host);
+    const current = place.querySelector('dialog');
 
-function openDialog(html, { label, wide = false, onClose } = {}) {
-    const current = document.querySelector('#login dialog');
+    opener ??= current?.opener || document.activeElement;
 
-    // One dialog replacing another still goes back to where the first began.
-    if (current) current.remove();
-    else dialogOpener = document.activeElement;
+    current?.remove();
 
     const dialog = document.createElement('dialog');
 
-    dialog.className = wide ? "dialog dialog--wide" : "dialog";
+    dialog.opener = opener;
+    dialog.className = className;
+    dialog.tabIndex = -1;
     dialog.setAttribute('aria-label', label);
     dialog.innerHTML = html;
 
@@ -102,18 +116,17 @@ function openDialog(html, { label, wide = false, onClose } = {}) {
     });
 
     dialog.addEventListener('close', () => {
-        dialog.remove();
         onClose?.();
+        dialog.remove();
 
-        const target = dialogOpener?.isConnected &&
-            dialogOpener !== document.body
-            ? dialogOpener
-            : document.getElementById('main');
+        const target = opener?.isConnected && opener !== document.body
+            ? opener
+            : focusPlace();
 
         target.focus({ preventScroll: true });
     });
 
-    document.getElementById('login').append(dialog);
+    place.append(dialog);
     dialog.showModal();
 
     return dialog;
@@ -121,6 +134,12 @@ function openDialog(html, { label, wide = false, onClose } = {}) {
 
 function closeDialog() {
     document.querySelector('#login dialog')?.close();
+}
+
+// Somewhere safe for the focus when the control that had it is gone.
+function focusPlace() {
+    return document.querySelector('dialog[open]') ||
+        document.getElementById('main');
 }
 
 async function confirmDialog({ title, text, stay, go, onGo }) {
@@ -138,7 +157,7 @@ async function confirmDialog({ title, text, stay, go, onGo }) {
 
 /* Unsaved profile changes */
 
-// Start every page with: if (!canLeavePage(() => thisPage())) return;
+// The router asks before moving to another page, and signing out asks too.
 function canLeavePage(goThere) {
     if (!profileService.hasUnsavedChanges()) return true;
 

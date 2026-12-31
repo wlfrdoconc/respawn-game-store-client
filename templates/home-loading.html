@@ -1,15 +1,4 @@
-<div class="hero hero--loading"></div>
-
-<div class="section">
+<div class="wrap home-playing">
     <p class="loading-text" role="status">Getting the games off the shelf…</p>
-    <div class="product-grid product-grid--5" aria-hidden="true">
-        {{#cards}}
-        <div class="skeleton-card">
-            <div class="skeleton-art"></div>
-            <div class="skeleton-line"></div>
-            <div class="skeleton-line skeleton-line--wide"></div>
-            <div class="skeleton-button"></div>
-        </div>
-        {{/cards}}
-    </div>
+    {{> skeletons}}
 </div>
