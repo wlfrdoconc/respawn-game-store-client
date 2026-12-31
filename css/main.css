@@ -555,6 +555,7 @@ dialog:focus {
 .hero-copy {
     position: relative;
     z-index: 1;
+    width: fit-content;
     padding-top: 104px;
 }
 
@@ -578,6 +579,67 @@ dialog:focus {
     right: 86px;
     bottom: -14px;
     height: 492px;
+    aspect-ratio: 598 / 618;
+}
+
+/* The knight's layers. Each picture is the full size of him, so they line up. */
+
+.knight-layer {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.knight-chest {
+    transform-origin: 50% 100%;
+}
+
+.knight-head {
+    transform-origin: 61% 32%;
+}
+
+.knight-arm {
+    transform-origin: 72% 51%;
+}
+
+.knight-hammer {
+    transform-origin: 81% 51%;
+}
+
+.knight-sword {
+    transform-origin: 36% 66%;
+}
+
+.knight-face,
+.knight-handheld,
+.knight-beam,
+.knight-z {
+    opacity: 0;
+}
+
+.knight-handheld {
+    position: absolute;
+    top: 27%;
+    left: 69%;
+    width: 24%;
+    transform-origin: 50% 100%;
+}
+
+.knight-z {
+    position: absolute;
+    top: 14%;
+    left: 80%;
+    font: 800 34px "Bricolage Grotesque", sans-serif;
+}
+
+.knight-beam {
+    position: absolute;
+    top: -20%;
+    bottom: 0;
+    left: 28%;
+    width: 52%;
+    background: linear-gradient(90deg, transparent, var(--emerald), #fff, var(--emerald), transparent);
 }
 
 .hero-float {
