@@ -84,6 +84,7 @@ async function drawHome() {
         if (!root.isConnected) return;
 
         root.innerHTML = hero;
+        startKnight(root.querySelector('.hero-knight'));
     }
     catch (error) {
         console.error(error);

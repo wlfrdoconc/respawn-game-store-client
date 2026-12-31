@@ -162,6 +162,7 @@ function popCartCount() {
 /* Animations */
 
 const MOTION_KEY = 'respawn:animations';
+const LESS_MOTION = matchMedia('(prefers-reduced-motion: reduce)');
 
 function applyMotion() {
     const off = localStorage.getItem(MOTION_KEY) === 'off';
@@ -170,6 +171,12 @@ function applyMotion() {
 
     document.getElementById('motion-toggle').textContent =
         off ? "Turn animations on" : "Turn animations off";
+
+    startKnight(document.querySelector('.hero-knight'));
+}
+
+function animationsAreOff() {
+    return document.documentElement.classList.contains('still') || LESS_MOTION.matches;
 }
 
 function toggleMotion() {
@@ -186,3 +193,4 @@ function showNoImage(image) {
 }
 
 document.addEventListener('DOMContentLoaded', applyMotion);
+LESS_MOTION.addEventListener('change', applyMotion);

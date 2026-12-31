@@ -58,7 +58,7 @@ HTML, CSS, JavaScript, Bootstrap, Mustache for the templates and Axios for the A
 | `js/` | One file per page, plus `router.js`, which matches addresses to pages |
 | `templates/` | The Mustache templates |
 | `css/main.css` | All of the store's own styles |
-| `images/` | Product pictures and the store's knight |
+| `images/` | Product pictures ([sources](docs/image-sources.md)) and the store's knight |
 
 ## An interesting piece of code
 
