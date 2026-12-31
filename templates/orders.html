@@ -23,7 +23,7 @@
     </div>
     {{/items}}
 
-    <p class="order-ship">Shipped to {{shipTo}}</p>
+    <p class="order-ship">{{#taxed}}Subtotal {{subtotal}}, plus {{tax}} estimated tax.<br>{{/taxed}}Shipped to {{shipTo}}</p>
 
 </section>
 {{/orders}}

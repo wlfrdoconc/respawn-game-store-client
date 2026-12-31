@@ -17,14 +17,7 @@
 
     <aside class="panel summary" aria-label="Your order">
 
-        <div class="summary-line">
-            <span>Subtotal</span>
-            <strong class="summary-total">{{subtotal}}</strong>
-        </div>
-
-        <hr>
-
-        <div class="summary-line">
+        <div class="summary-line summary-heading">
             <h2>Shipping to</h2>
             {{#addressOk}}<a class="link" href="#/profile?then=checkout" aria-label="Change address">Change</a>{{/addressOk}}
         </div>
@@ -35,10 +28,34 @@
 
         {{#addressBad}}
         <p class="summary-missing">{{missingText}} We’ll bring you right back here.</p>
-        <a class="button button--quiet button--full" href="#/profile?then=checkout">Add address</a>
+        <a class="button button--quiet button--full" href="#/profile?then=checkout">{{fixLabel}}</a>
         {{/addressBad}}
 
+        <hr>
+
+        <div class="summary-line">
+            <span>Subtotal</span>
+            <span>{{subtotal}}</span>
+        </div>
+
+        <div class="summary-line">
+            <span>Estimated tax</span>
+            <span>{{tax}}{{#taxPending}}Working it out…{{/taxPending}}{{#noBill}}Not available{{/noBill}}{{#addressBad}}Needs your address{{/addressBad}}</span>
+        </div>
+
+        {{#total}}
+        <div class="summary-line">
+            <span>Total</span>
+            <strong class="summary-total">{{total}}</strong>
+        </div>
+        {{/total}}
+
         <div class="summary-order">
+
+            {{#noBill}}
+            <p class="cart-problem" role="alert">We couldn’t get your tax and total from the store, so you can’t order yet.
+                <button type="button" class="link" data-focus-key="tax" onclick="retryBill()">Try again</button></p>
+            {{/noBill}}
 
             {{#failed}}
             <p class="cart-problem" role="alert">Your order didn’t go through. Nothing was sent, and your cart is still here.</p>

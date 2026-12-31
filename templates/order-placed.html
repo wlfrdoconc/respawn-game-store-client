@@ -18,9 +18,10 @@
         </div>
         {{/items}}
 
-        <div class="summary-line placed-total">
-            <span>Subtotal</span>
-            <strong class="summary-total">{{subtotal}}</strong>
+        <div class="placed-total">
+            <div class="summary-line"><span>Subtotal</span><span>{{subtotal}}</span></div>
+            <div class="summary-line"><span>Estimated tax</span><span>{{tax}}</span></div>
+            <div class="summary-line"><span>Total</span><strong class="summary-total">{{total}}</strong></div>
         </div>
 
         <p class="placed-ship">Shipping to {{shipTo}}. No payment was collected.</p>

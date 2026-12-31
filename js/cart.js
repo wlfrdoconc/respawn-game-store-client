@@ -170,6 +170,11 @@ function hasValidShipping(profile) {
     });
 }
 
+// "San Jose, CA 95112"
+function describeCity({ city, state, zip }) {
+    return `${city}, ${findStateCode(state) || state} ${zip}`;
+}
+
 function describeMissingAddress(profile) {
     const names = {
         address: "street address", city: "city",
@@ -229,6 +234,62 @@ function isOrderUncertain() {
     return sessionStorage.getItem(getOrderKey()) !== null && !orderSubmitting;
 }
 
+// Asks the API for the tax and total. "bill" is only good for the cart it was
+// worked out from, so any change to the cart needs a new one.
+async function getBill() {
+    const response = await axios.get(`${config.baseUrl}/orders/preview`, {
+        headers: userService.getHeaders(), timeout: 15000
+    });
+
+    const { taxAmount, total } = response.data;
+
+    return { cart: describeOrder(), taxAmount, total };
+}
+
+function hasBill(page) {
+    return page.bill?.cart === describeOrder();
+}
+
+async function updateBill(page) {
+    const cart = describeOrder();
+
+    if (page.billFor === cart || orderSubmitting || cartService.pending) return;
+
+    page.billFor = cart;
+    page.billProblem = "";
+
+    const isCurrent = () => page === checkout && page.billFor === cart;
+
+    try {
+        const bill = await getBill();
+
+        if (isCurrent()) page.bill = bill;
+    }
+    catch (error) {
+        if (!isCurrent()) return;
+
+        if (isSignedOutError(error)) {
+            userService.expireSession();
+            return;
+        }
+
+        // 422 means the ZIP code isn't in the state they gave.
+        page.billProblem = error.response?.status === 422 ? "address" : "offline";
+
+        if (page.billProblem === "offline") console.error(error);
+    }
+
+    if (isCurrent()) await renderCheckout();
+}
+
+function retryBill() {
+    if (!checkout) return;
+
+    checkout.billFor = null;
+    checkout.billProblem = "";
+    renderCheckout();
+}
+
 async function renderCheckout() {
     const page = checkout;
 
@@ -258,8 +319,12 @@ async function renderCheckout() {
     const items = await describeCartItems();
 
     const count = cartService.getItemCount();
-    const addressOk = hasValidShipping(profile);
+    const complete = hasValidShipping(profile);
+    const wrongZip = complete && page.billProblem === "address";
+    const addressOk = complete && !wrongZip;
     const uncertain = isOrderUncertain();
+    const billed = addressOk && hasBill(page);
+    const noBill = addressOk && !billed && page.billProblem === "offline";
 
     let why = "";
 
@@ -267,33 +332,45 @@ async function renderCheckout() {
     else if (hasStockProblem()) {
         why = "Fix the items marked in red, then you can order.";
     }
+    else if (wrongZip) why = "Fix your address, then you can order.";
     else if (!addressOk) why = "Add your address, then you can order.";
 
     const html = await templateBuilder.render('checkout', {
         items,
         count: count === 1 ? "1 item" : `${count} items`,
         subtotal: formatTotal(cartService.cart.total),
+        tax: billed ? formatTotal(page.bill.taxAmount) : "",
+        total: billed ? formatTotal(page.bill.total) : "",
+        taxPending: addressOk && !billed && !noBill,
+        noBill,
         addressOk,
         addressBad: !addressOk,
-        missingText: addressOk ? "" : describeMissingAddress(profile),
+        missingText: wrongZip
+            ? "Your ZIP code and state don’t match."
+            : addressOk ? "" : describeMissingAddress(profile),
+        fixLabel: wrongZip ? "Fix address" : "Add address",
         shipTo: [profile?.firstName, profile?.lastName]
             .filter(Boolean).join(" "),
         address: profile?.address,
         city: profile?.city,
-        state: profile?.state,
+        state: findStateCode(profile?.state) || profile?.state,
         zip: profile?.zip,
         failed: page.failed && !orderSubmitting,
         changed: page.changed,
         uncertain,
         why,
-        orderOff: Boolean(why) || uncertain || orderSubmitting,
+        orderOff: Boolean(why) || uncertain || orderSubmitting || !billed,
         placing: orderSubmitting,
         orderLabel: orderSubmitting
             ? "Placing your order"
             : page.failed ? "Try again" : "Place order"
     }, ['cart-items']);
 
-    if (page === checkout && page.root.isConnected) redraw(page.root, html);
+    if (page !== checkout || !page.root.isConnected) return;
+
+    redraw(page.root, html);
+
+    if (complete) updateBill(page);
 }
 
 function changeCartQuantity(productId, change) {
@@ -376,6 +453,7 @@ async function placeOrder() {
 
     if (!page?.root.isConnected || !hasValidShipping(page.profile)) return;
     if (cartService.cart.items.length === 0 || hasStockProblem()) return;
+    if (!hasBill(page)) return;
 
     const key = getOrderKey();
     const session = cartService.sessionVersion;
@@ -407,12 +485,27 @@ async function placeOrder() {
             if (!page.root.isConnected || !isCurrent()) return;
 
             cartService.setCart(latest.data);
+
+            if (!hasStockProblem() && describeOrder() === agreedTo) {
+                const bill = await getBill();
+
+                if (!page.root.isConnected || !isCurrent()) return;
+
+                page.changed = bill.total !== page.bill.total;
+                page.bill = bill;
+            }
         }
         catch (error) {
             if (!isCurrent()) return;
 
             if (isSignedOutError(error)) {
                 userService.expireSession();
+                return;
+            }
+
+            // The address changed somewhere else. Drawing the page again says so.
+            if (error.response?.status === 422) {
+                page.billFor = null;
                 return;
             }
 
@@ -426,8 +519,9 @@ async function placeOrder() {
 
         if (describeOrder() !== agreedTo) {
             page.changed = true;
-            return;
         }
+
+        if (page.changed) return;
 
         sessionStorage.setItem(key, "pending");
 
@@ -518,10 +612,12 @@ async function saveLastOrder(order, profile) {
         shipTo: [
             [profile.firstName, profile.lastName].filter(Boolean).join(" "),
             order.address,
-            `${order.city}, ${order.state} ${order.zip}`
+            describeCity(order)
         ].filter(Boolean).join(", "),
         items,
-        subtotal: formatTotal(items.reduce((sum, item) => sum + item.total, 0))
+        subtotal: formatTotal(order.subtotal),
+        tax: formatTotal(order.taxAmount),
+        total: formatTotal(order.total)
     }));
 }
 
