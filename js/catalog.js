@@ -78,6 +78,8 @@ async function drawCatalog(section, choices) {
         );
 
         root.innerHTML = Mustache.render(html, {
+            // Each section has its own knight, apart from these two.
+            knight: ['retro', 'all'].includes(section) ? 'games' : section,
             title,
             firstSort: query ? "Best match" : "Featured",
             genreLabel: page.products.every(product => product.isGame)

@@ -52,9 +52,11 @@ function redraw(root, html) {
 /* Messages from the knight. Actions are written in the code, never typed by a user. */
 
 // actions: { label, address } for a link, or { label, action } for a button
+// knight: which picture of him to show, from images/branding/poses.
 async function showMessage(root, message) {
     const html = await templateBuilder.render('message', {
-        level: 2, heading: "", role: "", didYouMean: "", ...message,
+        level: 2, heading: "", role: "", didYouMean: "", knight: "lost",
+        ...message,
         actions: (message.actions || []).map(
             action => ({ address: "", action: "", outline: false, ...action })
         )
@@ -72,6 +74,7 @@ function showStoreOffline(root, heading = "") {
     return showMessage(root, {
         role: "alert",
         heading,
+        knight: "offline",
         title: "The store isn’t answering.",
         text: "It’s us, not you. Your cart is safe. Give it a moment, then try again.",
         actions: [{ label: "Try again", action: "openPage()" }]
