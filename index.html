@@ -3,14 +3,15 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Respawn | Great Games Never Get Old</title>
+    <title>Respawn | Great games never get old</title>
+
+    <link rel="icon" type="image/webp" href="images/branding/legend-face.webp">
 
     <!--  CSS  -->
     <link rel="stylesheet" href="css/lib/bootstrap.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@800&family=Figtree:wght@400..800&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/main.css">
 
     <!--  JS  -->
@@ -20,32 +21,63 @@
     <script src="js/lib/jquery.min.js"></script>
 
     <script src="js/config.js"></script>
+    <script src="js/icons.js"></script>
     <script src="js/template-builder.js"></script>
+    <script src="js/layout.js"></script>
+    <script src="js/page.js"></script>
     <script src="js/services/products-service.js"></script>
-    <script src="js/services/categories-service.js"></script>
     <script src="js/services/user-service.js"></script>
     <script src="js/services/profile-service.js"></script>
     <script src="js/services/shoppingcart-service.js"></script>
 
-    <script src="js/filter.js"></script>
+    <script src="js/search.js"></script>
+    <script src="js/home.js"></script>
+    <script src="js/catalog.js"></script>
+    <script src="js/product.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/cart.js"></script>
 
-
+    <script src="js/router.js"></script>
     <script src="js/application.js"></script>
 </head>
 <body>
 
-    <header id="header-user"></header>
+    <!-- Stays in view, so the sign-in notice does too. -->
+    <div class="site-top">
+        <header id="header-user"></header>
+        <div id="session-banner"></div>
+    </div>
 
-    <section id="errors">
-    </section>
+    <!-- Always present, so screen readers announce what lands in it. -->
+    <div id="toast-place"><div id="errors" role="status"></div></div>
+
+    <div id="cart-drawer"></div>
 
     <section id="login"></section>
 
-    <main id="main">
-    </main>
+    <main id="main" tabindex="-1"></main>
 
-    <footer></footer>
-
+    <footer class="site-footer">
+        <div class="footer-inner">
+            <img src="images/branding/legend-face.webp" alt="" width="150" height="150">
+            <div>
+                <span class="wordmark">respawn.</span>
+                <p>Great games never get old.</p>
+            </div>
+            <nav aria-label="Footer">
+                <a href="#/console">Console</a>
+                <a href="#/handheld">Handheld</a>
+                <a href="#/pc">PC</a>
+                <a href="#/systems">Systems</a>
+                <a href="#/accessories">Accessories</a>
+                <a href="#/collectibles">Collectibles</a>
+            </nav>
+            <div class="footer-notes">
+                <span>A demo store. No payment is collected.</span>
+                <button type="button" id="motion-toggle" class="link" onclick="toggleMotion()">Turn animations off</button>
+            </div>
+        </div>
+    </footer>
 
 </body>
 </html>

@@ -1,0 +1,9 @@
+<div class="buy" tabindex="-1" data-product-id="{{productId}}" data-stock="{{stock}}" data-name="{{name}}">
+    <button type="button" class="button button--quiet button--card" data-part="add"
+            aria-label="Add {{name}} to cart" onclick="addFromCard(this)">Add to cart</button>
+    <div class="stepper" data-part="stepper" role="group" aria-label="{{name}} in your cart" hidden>
+        <button type="button" data-step="-1" aria-label="One less {{name}}" onclick="stepCart(this)">−</button>
+        <span aria-live="polite"><span data-part="count"></span> in cart</span>
+        <button type="button" data-step="1" aria-label="One more {{name}}" onclick="stepCart(this)">+</button>
+    </div>
+</div>

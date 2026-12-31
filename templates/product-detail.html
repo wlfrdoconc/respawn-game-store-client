@@ -1,44 +1,63 @@
-<section class="product-detail-page">
+<nav class="breadcrumbs" aria-label="Breadcrumbs">
+    <a class="link" href="{{backAddress}}">{{backLabel}}</a>
+    {{#platform}}
+    <span aria-hidden="true">/</span>
+    <a class="link" href="{{platformAddress}}">{{platform}}</a>
+    {{/platform}}
+</nav>
 
-    <button type="button"
-            class="detail-back"
-            onclick="backFromProductDetail()">
-        ← Back to products
-    </button>
+<div class="product-layout">
 
-    <div class="product-detail-grid">
+    <div class="product-stage{{^isGame}} product-stage--gear{{/isGame}}{{#out}} is-out{{/out}}">
+        <img src="{{img}}" alt="{{name}}" onerror="showNoImage(this)">
+    </div>
 
-        <div class="detail-image">
-            <img src="images/products/{{imageUrl}}"
-                 alt="{{name}}">
+    <div class="product-info">
+
+        <p class="product-info-meta">{{meta}}{{#year}}, {{year}}{{/year}}</p>
+        <h1>{{name}}</h1>
+        <p class="product-info-text">{{description}}</p>
+
+        <div class="product-info-price">
+            <span>{{cost}}</span>
+            <strong class="stock-note{{#low}} stock-note--low{{/low}}{{#out}} stock-note--out{{/out}}">{{note}}</strong>
         </div>
 
-        <div class="detail-info">
-
-            <p class="detail-category">{{categoryName}}</p>
-
-            <h1>{{name}}</h1>
-
-            <p class="detail-price">${{priceText}}</p>
-
-            <p class="detail-description">
-                {{description}}
-            </p>
-
-            <p class="detail-stock">
-                Available stock: {{stock}}
-            </p>
-
-            <button type="button"
-                    class="btn btn-primary"
-                    data-product-id="{{productId}}"
-                    onclick="addProductToCart(Number(this.dataset.productId))"
-                    {{disabledAttribute}}>
-                {{cartLabel}}
-            </button>
-
+        {{#buy}}
+        <div class="product-buy" data-part="buy">
+            <div class="stepper">
+                <button type="button" data-part="less" onclick="changeProductQuantity(-1)" aria-label="One less">−</button>
+                <span data-part="quantity" aria-live="polite">1</span>
+                <button type="button" data-part="more" onclick="changeProductQuantity(1)" aria-label="One more">+</button>
+            </div>
+            <button type="button" class="button button--large" data-part="add" onclick="addProductFromPage()">Add to cart</button>
         </div>
+
+        <div class="product-full" data-part="full" hidden>
+            <strong data-part="full-text"></strong>
+            <button type="button" class="button button--large" onclick="showCart()">Go to cart</button>
+        </div>
+        {{/buy}}
+
+        {{#out}}
+        <button type="button" class="button button--large button--full" disabled>Out of stock</button>
+        {{#platform}}<a class="link" href="{{platformAddress}}">See what else we have for {{platform}}</a>{{/platform}}
+        {{/out}}
+
+        <dl class="facts">
+            {{#platform}}<dt>Platform</dt><dd>{{platform}}</dd>{{/platform}}
+            {{#subCategory}}<dt>{{genreLabel}}</dt><dd>{{subCategory}}</dd>{{/subCategory}}
+        </dl>
 
     </div>
 
+</div>
+
+{{#hasSimilar}}
+<section class="similar">
+    <h2>{{similarTitle}}</h2>
+    <div class="product-grid">
+        {{> product}}
+    </div>
 </section>
+{{/hasSimilar}}

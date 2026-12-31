@@ -1,37 +1,23 @@
 {{#products}}
-<article class="product product-card">
+<article class="product-card{{^isGame}} product-card--gear{{/isGame}}{{#out}} is-out{{/out}}">
 
-    <button type="button"
-        class="product-link"
-        data-product-id="{{productId}}"
-        onclick="showProductDetail(Number(this.dataset.productId))">
+    <!-- The name below is the keyboard and screen reader link to the same page. -->
+    <a class="product-art" href="#/product/{{productId}}" tabindex="-1" aria-hidden="true">
+        <img src="{{img}}" alt="" onerror="showNoImage(this)">
+    </a>
 
-        <span class="product-image">
-            <img src="images/products/{{imageUrl}}"
-                 alt="{{name}}">
-        </span>
+    <h3 class="product-name"><a class="clamp-2" href="#/product/{{productId}}">{{name}}</a></h3>
 
-        <span class="product-name">
-            {{name}}
-        </span>
-
-    </button>
-
-    <p class="product-category">{{categoryName}}</p>
-
-    <div class="product-bottom">
-
-        <span class="product-price">${{priceText}}</span>
-
-        <button type="button"
-                class="product-cart-button"
-                data-product-id="{{productId}}"
-                onclick="addProductToCart(Number(this.dataset.productId))"
-                {{disabledAttribute}}>
-            {{cartLabel}}
-        </button>
-
+    <div class="product-row">
+        <span>{{meta}}</span>
+        <strong>{{cost}}</strong>
     </div>
+
+    {{#low}}<p class="product-note">{{note}}</p>{{/low}}
+
+    {{#buy}}{{> buy}}{{/buy}}
+
+    {{#out}}<button type="button" class="button button--card" disabled>Out of stock</button>{{/out}}
 
 </article>
 {{/products}}

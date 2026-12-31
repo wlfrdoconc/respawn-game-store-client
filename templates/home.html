@@ -1,43 +1,81 @@
-<div class="store-home">
+<section class="wrap home-playing">
 
-    <section class="hero">
-
-        <div class="hero-copy">
-            <h1>Great games<br>never get old.</h1>
-
-            <p>From cartridges to the latest releases.</p>
-
-            <button class="btn btn-primary"
-                    onclick="loadCatalog()">
-                Shop games
-            </button>
+    <div class="home-heading">
+        <div>
+            <h2>What are we playing?</h2>
+            <p class="knight-says">
+                <img src="images/branding/legend-face.webp" alt="" width="30" height="30">
+                <span id="home-line" role="status"></span>
+            </p>
         </div>
 
-        <div class="hero-art">
-             <img src="images/branding/hero.png"
-                alt="Retro and modern gaming hardware">
+        <div class="home-tabs" role="group" aria-label="Browse by">
+            {{#tabs}}
+            <button type="button" class="home-tab" data-tab="{{id}}" aria-pressed="false"
+                    onclick="showHomeTab(this.dataset.tab)">{{label}}</button>
+            {{/tabs}}
+        </div>
+    </div>
+
+    <div class="product-grid" id="home-products"></div>
+
+</section>
+
+{{#hasRetro}}
+<section class="retro">
+    <div class="wrap">
+
+        <div class="retro-heading">
+            <h2>Blow on the cartridge first</h2>
+            <a class="link" href="#/retro">All retro games</a>
         </div>
 
+        <div class="shelf">
+            {{#retro}}
+            <article class="shelf-item">
+                <a class="shelf-art" href="#/product/{{productId}}" tabindex="-1" aria-hidden="true">
+                    <img src="{{img}}" alt="" onerror="showNoImage(this)">
+                </a>
+                <div class="shelf-board"><strong>{{cost}}</strong></div>
+                <div class="shelf-label">
+                    <div>
+                        <h3><a href="#/product/{{productId}}">{{name}}</a></h3>
+                        <p>{{meta}}</p>
+                    </div>
+                    <div class="buy" data-product-id="{{productId}}" data-stock="{{stock}}" data-name="{{name}}">
+                        <button type="button" class="plus-button plus-button--white" data-part="add"
+                                aria-label="Add {{name}} to cart" onclick="addFromCard(this)">{{> icon-plus}}</button>
+                    </div>
+                </div>
+            </article>
+            {{/retro}}
+        </div>
+
+    </div>
+</section>
+{{/hasRetro}}
+
+<div class="wrap home-lists">
+    {{#lists}}
+    <section class="home-list">
+        <h2>{{title}}</h2>
+        <p>{{line}}</p>
+
+        {{#products}}
+        <div class="home-list-item">
+            <a class="home-list-art" href="#/product/{{productId}}" tabindex="-1" aria-hidden="true">
+                <img src="{{img}}" alt="" onerror="showNoImage(this)">
+            </a>
+            <div class="home-list-text">
+                <a href="#/product/{{productId}}">{{name}}</a>
+                <span>{{cost}}</span>
+            </div>
+            <div class="buy" data-product-id="{{productId}}" data-stock="{{stock}}" data-name="{{name}}">
+                <button type="button" class="plus-button" data-part="add"
+                        aria-label="Add {{name}} to cart" onclick="addFromCard(this)">{{> icon-plus}}</button>
+            </div>
+        </div>
+        {{/products}}
     </section>
-
-    <section class="home-section">
-    <h2>Shop by category</h2>
-    <div id="home-categories" class="category-grid">
-        <p>Loading categories...</p>
-    </div>
-</section>
-
-<section class="home-section">
-    <div class="section-heading">
-        <h2>Featured games</h2>
-        <a href="#" onclick="loadCatalog(); return false;">
-            View all games →
-        </a>
-    </div>
-
-    <div id="home-featured" class="featured-grid">
-        <p>Loading games...</p>
-    </div>
-</section>
-
+    {{/lists}}
 </div>

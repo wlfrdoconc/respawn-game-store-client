@@ -1,0 +1,16 @@
+<p class="visually-hidden" role="status">{{total}} found. Use the down arrow to pick one.</p>
+
+{{#products}}
+<a class="suggestion" href="#/product/{{productId}}">
+    <span class="thumb"><img src="{{img}}" alt="" onerror="showNoImage(this)"></span>
+    <span class="suggestion-text">
+        <strong>{{name}}</strong>
+        <span>{{meta}}</span>
+    </span>
+    <span class="suggestion-price">{{cost}}</span>
+</a>
+{{/products}}
+
+{{#hasMore}}
+<button type="submit" class="link">See all {{total}} results</button>
+{{/hasMore}}

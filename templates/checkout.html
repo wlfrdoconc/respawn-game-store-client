@@ -1,99 +1,68 @@
-<section class="checkout-page">
+<div class="page-heading">
+    <h1>Check out</h1>
+    <span>{{count}}</span>
+</div>
 
-    <button type="button" class="detail-back" onclick="showCart()">
-        ← Back to cart
-    </button>
+<div class="checkout-layout">
 
-    <h1>Checkout</h1>
+    <section class="panel" aria-label="Your cart">
+        {{> cart-items}}
 
-    <div class="checkout-layout">
+        <div class="cart-links">
+            <a class="link" href="#/games">Keep shopping</a>
+            <button type="button" class="text-button text-button--quiet" onclick="clearCart()" {{#placing}}disabled{{/placing}}>Clear cart</button>
+        </div>
+    </section>
 
-        <div class="checkout-details">
+    <aside class="panel summary" aria-label="Your order">
 
-            <section class="checkout-panel">
+        <div class="summary-line">
+            <span>Subtotal</span>
+            <strong class="summary-total">{{subtotal}}</strong>
+        </div>
 
-                <div class="checkout-panel-header">
-                    <h2>Shipping address</h2>
+        <hr>
 
-                    <button type="button" class="continue-shopping" onclick="editProfile(true)">
-                        Edit profile
-                    </button>
-                </div>
+        <div class="summary-line">
+            <h2>Shipping to</h2>
+            {{#addressOk}}<a class="link" href="#/profile?then=checkout" aria-label="Change address">Change</a>{{/addressOk}}
+        </div>
 
-                {{#shippingValid}}
-                <div class="checkout-address">
-                    <p>{{firstName}} {{lastName}}</p>
-                    <p>{{address}}</p>
-                    <p>{{city}}, {{state}} {{zip}}</p>
-                </div>
-                {{/shippingValid}}
+        {{#addressOk}}
+        <address>{{#shipTo}}{{shipTo}}<br>{{/shipTo}}{{address}}<br>{{city}}, {{state}} {{zip}}</address>
+        {{/addressOk}}
 
-                {{#shippingInvalid}}
-                <p class="checkout-warning">
-                    Please complete your shipping address in your
-                    profile before placing an order.
-                </p>
-                {{/shippingInvalid}}
+        {{#addressBad}}
+        <p class="summary-missing">{{missingText}} We’ll bring you right back here.</p>
+        <a class="button button--quiet button--full" href="#/profile?then=checkout">Add address</a>
+        {{/addressBad}}
 
-            </section>
+        <div class="summary-order">
 
-            <section class="checkout-panel">
+            {{#failed}}
+            <p class="cart-problem" role="alert">Your order didn’t go through. Nothing was sent, and your cart is still here.</p>
+            {{/failed}}
 
-                <h2>Order items</h2>
+            {{#changed}}
+            <p class="cart-problem" role="alert">Your cart changed since you opened this page. Check it, then order.</p>
+            {{/changed}}
 
-                {{#items}}
-                <article class="checkout-item">
+            {{#uncertain}}
+            <div class="uncertain" role="alert">
+                <strong>We’re not sure your order went through.</strong><br>
+                The store stopped answering while we were placing it. Please don’t order again until we’ve checked, or you could get two.
+            </div>
+            {{/uncertain}}
 
-                    <img src="images/products/{{imageUrl}}" alt="{{name}}">
+            <button type="button" id="place-order-button" class="button button--full button--large"
+                    data-focus-key="place-order" onclick="placeOrder()" {{#orderOff}}disabled{{/orderOff}}>{{orderLabel}}</button>
 
-                    <div class="checkout-item-info">
-                        <h3>{{name}}</h3>
-                        <p>Quantity: {{quantity}}</p>
-                    </div>
+            {{#why}}<p class="summary-why">{{why}}</p>{{/why}}
 
-                    <strong>${{lineTotal}}</strong>
-
-                </article>
-                {{/items}}
-
-            </section>
+            <p class="summary-note">A demo store. No payment is collected.</p>
 
         </div>
 
-        <aside class="cart-summary">
+    </aside>
 
-            <h2>Order summary</h2>
-
-            <div class="summary-row">
-                <span>Items</span>
-                <span>{{itemCount}}</span>
-            </div>
-
-            <div class="summary-row summary-total">
-                <span>Item subtotal</span>
-                <strong>${{subtotal}}</strong>
-            </div>
-
-            <p class="checkout-disclaimer">
-                No payment is collected for this order.
-            </p>
-
-            {{#orderUncertain}}
-            <p class="checkout-warning" role="alert">
-                Your previous order could not be verified.
-                Check its status before placing another order.
-            </p>
-            {{/orderUncertain}}
-
-            <button type="button" id="place-order-button" class="btn btn-primary checkout-button" onclick="placeOrder()"
-                {{orderDisabled}}>
-                Place order
-            </button>
-
-            <p id="order-status" role="status"></p>
-
-        </aside>
-
-    </div>
-
-</section>
+</div>

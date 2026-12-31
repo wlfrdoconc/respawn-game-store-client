@@ -1,0 +1,51 @@
+{{#items}}
+<article class="cart-row">
+
+    <a class="cart-art{{^isGame}} cart-art--gear{{/isGame}}{{#soldOut}} is-out{{/soldOut}}" href="#/product/{{productId}}" tabindex="-1" aria-hidden="true" onclick="closeCart()">
+        <img src="{{img}}" alt="" onerror="showNoImage(this)">
+    </a>
+
+    <div class="cart-row-body">
+
+        <div class="cart-row-top">
+            <h3><a href="#/product/{{productId}}" onclick="closeCart()">{{name}}</a></h3>
+            <strong>{{line}}</strong>
+        </div>
+
+        <div class="cart-meta"><span>{{meta}}</span><span>{{each}}</span></div>
+
+        {{#soldOut}}
+        <p class="cart-problem" role="alert">This sold out after you added it.</p>
+        {{/soldOut}}
+
+        {{#tooMany}}
+        <p class="cart-problem" role="alert">You asked for {{quantity}}, but only {{left}} left.
+            <button type="button" class="link"
+                    data-product-id="{{productId}}" data-quantity="{{stock}}"
+                    onclick="setCartQuantity(Number(this.dataset.productId), Number(this.dataset.quantity))">Change to {{stock}}</button>
+        </p>
+        {{/tooMany}}
+
+        <div class="cart-row-actions">
+            {{#canChange}}
+            <div class="stepper" role="group" aria-label="Quantity of {{name}}">
+                <button type="button" data-product-id="{{productId}}" data-focus-key="less {{productId}}"
+                        onclick="changeCartQuantity(Number(this.dataset.productId), -1)"
+                        aria-label="One less {{name}}" {{#lessOff}}disabled{{/lessOff}}>−</button>
+                <span>{{quantity}} in cart</span>
+                <button type="button" data-product-id="{{productId}}" data-focus-key="more {{productId}}"
+                        onclick="changeCartQuantity(Number(this.dataset.productId), 1)"
+                        aria-label="One more {{name}}" {{#moreOff}}disabled{{/moreOff}}>+</button>
+            </div>
+            {{/canChange}}
+            <button type="button" class="link" data-product-id="{{productId}}" data-focus-key="remove {{productId}}"
+                    onclick="removeFromCart(Number(this.dataset.productId))"
+                    aria-label="Remove {{name}}" {{#placing}}disabled{{/placing}}>Remove</button>
+        </div>
+
+        {{#atLimit}}<p class="cart-limit">That’s all we have.</p>{{/atLimit}}
+
+    </div>
+
+</article>
+{{/items}}

@@ -4,6 +4,9 @@ let userService;
 class UserService {
     currentUser = {};
 
+    // Who was signed in when the session ran out, until someone signs in.
+    expiredUserId = null;
+
     constructor() {
         this.loadUser();
     }
@@ -60,14 +63,25 @@ class UserService {
         return this.currentUser;
     }
 
+    getDisplayName() {
+        const username = this.getUserName();
+
+        return username.charAt(0).toUpperCase() + username.slice(1);
+    }
+
     setHeaderLogin() {
         const user = {
-            username: this.getUserName(),
+            displayName: this.getDisplayName(),
             loggedin: this.isLoggedIn(),
             loggedout: !this.isLoggedIn()
         };
 
+        const typed = document.getElementById('store-search')?.value;
+
         templateBuilder.build('header', user, 'header-user', () => {
+            document.getElementById('store-search').value =
+                typed ?? catalog?.query ?? "";
+            markActiveSection(location.hash.match(/^#\/([a-z]*)/)?.[1]);
             cartService?.updateCartDisplay();
         });
     }
@@ -93,18 +107,19 @@ class UserService {
 
         cartService.resetCart();
 
+        this.expiredUserId = null;
         this.saveUser(response.data);
         this.setHeaderLogin();
 
         axios.defaults.headers.common.Authorization =
             `Bearer ${this.currentUser.token}`;
 
-        productService.enableButtons();
-        cartService.loadCart();
+        templateBuilder.clear('session-banner');
     }
 
-    logout() {
+    clearUser() {
         localStorage.removeItem('user');
+        sessionStorage.removeItem(LAST_ORDER_KEY);
 
         delete axios.defaults.headers.common.Authorization;
 
@@ -112,13 +127,29 @@ class UserService {
 
         cartService.resetCart();
 
-        document.getElementById('main').replaceChildren();
-
         this.setHeaderLogin();
+    }
 
-        productService.enableButtons();
+    logout() {
+        this.expiredUserId = null;
+        this.clearUser();
 
-        loadHome();
+        templateBuilder.clear('session-banner');
+        goTo('#/');
+    }
+
+    // The API stopped accepting the sign-in. Stay on the page and say so.
+    expireSession() {
+        if (!this.isLoggedIn()) return;
+
+        this.expiredUserId = this.currentUser.userId;
+        this.clearUser();
+
+        hideToast();
+
+        templateBuilder.build('session-banner', {}, 'session-banner');
+
+        if (document.getElementById('checkout-page')) openPage();
     }
 
 }

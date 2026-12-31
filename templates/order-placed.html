@@ -1,0 +1,31 @@
+<div class="placed">
+
+    <img src="images/branding/legend.webp" alt="" width="598" height="618">
+
+    <div class="panel">
+        <h1 tabindex="-1">Good picks.</h1>
+
+        <p class="placed-text">
+            {{#orderId}}Order <strong>#{{orderId}}</strong>{{/orderId}}{{^orderId}}Your order{{/orderId}} is placed.
+            Thanks for shopping with us, {{firstName}}.
+        </p>
+
+        {{#items}}
+        <div class="placed-item">
+            <span class="thumb"><img src="{{img}}" alt="" onerror="showNoImage(this)"></span>
+            <span class="placed-name">{{name}}<br><span>{{meta}}, quantity {{quantity}}</span></span>
+            <strong>{{line}}</strong>
+        </div>
+        {{/items}}
+
+        <div class="summary-line placed-total">
+            <span>Subtotal</span>
+            <strong class="summary-total">{{subtotal}}</strong>
+        </div>
+
+        <p class="placed-ship">Shipping to {{shipTo}}. No payment was collected.</p>
+
+        <a class="button" href="#/">Keep shopping</a>
+    </div>
+
+</div>

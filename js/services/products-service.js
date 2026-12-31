@@ -1,217 +1,172 @@
 let productService;
 
-class ProductService {
+const NO_IMAGE = 'images/products/no-image.jpg';
 
-    photos = [];
+// How platforms are written at the end of a product name, as in
+// "Super Metroid (SNES)". "launched" is the US year, for "Oldest first".
+const PLATFORMS = {
+    "Game Boy": { family: "Nintendo", launched: 1989, retro: true },
+    "SNES": { family: "Nintendo", launched: 1991, retro: true, full: "Super Nintendo" },
+    "PS1": { family: "PlayStation", launched: 1995, retro: true, full: "PlayStation 1" },
+    "N64": { family: "Nintendo", launched: 1996, retro: true, full: "Nintendo 64" },
+    "Game Boy Color": { family: "Nintendo", launched: 1998, retro: true, full: "GBC" },
+    "PS2": { family: "PlayStation", launched: 2000, retro: true, full: "PlayStation 2" },
+    "GBA": { family: "Nintendo", launched: 2001, retro: true, full: "Game Boy Advance" },
+    "GameCube": { family: "Nintendo", launched: 2001, retro: true, full: "Nintendo GameCube" },
+    "Xbox": { family: "Xbox", launched: 2001, retro: true },
+    "DS": { family: "Nintendo", launched: 2004, full: "Nintendo DS" },
+    "PSP": { family: "PlayStation", launched: 2005, full: "PlayStation Portable" },
+    "Xbox 360": { family: "Xbox", launched: 2005 },
+    "PS3": { family: "PlayStation", launched: 2006, full: "PlayStation 3" },
+    "Wii": { family: "Nintendo", launched: 2006 },
+    "3DS": { family: "Nintendo", launched: 2011, full: "Nintendo 3DS" },
+    "PS Vita": { family: "PlayStation", launched: 2012, full: "PlayStation Vita" },
+    "Wii U": { family: "Nintendo", launched: 2012 },
+    "PS4": { family: "PlayStation", launched: 2013, full: "PlayStation 4" },
+    "Xbox One": { family: "Xbox", launched: 2013 },
+    "Switch": { family: "Nintendo", launched: 2017, full: "Nintendo Switch" },
+    "PS5": { family: "PlayStation", launched: 2020, full: "PlayStation 5" },
+    "Xbox Series X": { family: "Xbox", launched: 2020 },
+    "Switch 2": { family: "Nintendo", launched: 2025, full: "Nintendo Switch 2" },
+    "PC": { family: "PC" }
+};
 
-    titleSearch = "";
-    searchVersion = 0;
-
-    filter = {
-        cat: undefined,
-        minPrice: undefined,
-        maxPrice: undefined,
-        subCategory: undefined,
-        queryString: () => {
-            let qs = "";
-            if (this.filter.cat) { qs = `cat=${this.filter.cat}`; }
-            if (this.filter.minPrice) {
-                const minP = `minPrice=${this.filter.minPrice}`;
-                if (qs.length > 0) { qs += `&${minP}`; }
-                else { qs = minP; }
-            }
-            if (this.filter.maxPrice != undefined) {
-                const maxP = `maxPrice=${this.filter.maxPrice}`;
-                if (qs.length > 0) { qs += `&${maxP}`; }
-                else { qs = maxP; }
-            }
-            if (this.filter.subCategory) {
-                const sub = `subCategory=${this.filter.subCategory}`;
-                if (qs.length > 0) { qs += `&${sub}`; }
-                else { qs = sub; }
-            }
-
-            return qs.length > 0 ? `?${qs}` : "";
-        }
-    }
-
-    constructor() {
-
-        //load list of photos into memory
-        axios.get("./images/products/photos.json")
-            .then(response => {
-                this.photos = response.data;
-            });
-    }
-
-    hasPhoto(photo) {
-        return this.photos.filter(p => p == photo).length > 0;
-    }
-
-    addCategoryFilter(cat) {
-        if (cat == 0) this.clearCategoryFilter();
-        else this.filter.cat = cat;
-    }
-    addMinPriceFilter(price) {
-        if (price == 0 || price == "") this.clearMinPriceFilter();
-        else this.filter.minPrice = price;
-    }
-    addMaxPriceFilter(price) {
-        if (price === "" || price == null) {
-            this.clearMaxPriceFilter();
-        }
-        else {
-            this.filter.maxPrice = price;
-        }
-    }
-    addSubcategoryFilter(subCategory) {
-        if (subCategory == "") this.clearSubcategoryFilter();
-        else this.filter.subCategory = subCategory;
-    }
-
-    clearCategoryFilter() {
-        this.filter.cat = undefined;
-    }
-    clearMinPriceFilter() {
-        this.filter.minPrice = undefined;
-    }
-    clearMaxPriceFilter() {
-        this.filter.maxPrice = undefined;
-    }
-    clearSubcategoryFilter() {
-        this.filter.subCategory = undefined;
-    }
-
-    async getDisplayData(url) {
-        const [response, categories, photos] = await Promise.all([
-            axios.get(url),
-            axios.get(`${config.baseUrl}/categories`),
-            axios.get('./images/products/photos.json')
-        ]);
-
-        const prepare = product => ({
-            ...product,
-
-            categoryName: categories.data.find(category =>
-                category.categoryId === product.categoryId
-            )?.name || "",
-
-            priceText: Number(product.price).toFixed(2),
-
-            imageUrl: photos.data.includes(product.imageUrl)
-                ? product.imageUrl
-                : "no-image.jpg",
-
-            cartLabel: product.stock <= 0
-                ? "Out of stock"
-                : "Add to cart",
-
-            disabledAttribute: product.stock <= 0
-                ? "disabled"
-                : ""
-        });
-
-        return Array.isArray(response.data)
-            ? response.data.map(prepare)
-            : prepare(response.data);
-
-    }
-
-    async search() {
-        const container = document.getElementById('content');
-
-        if (!container) return;
-
-        const version = ++this.searchVersion;
-
-        container.innerHTML = `
-        <div class="catalog-status">
-            Loading products...
-        </div>
-    `;
-
-        try {
-            const url =
-                `${config.baseUrl}/products${this.filter.queryString()}`;
-
-            const [allProducts, template] = await Promise.all([
-                this.getDisplayData(url),
-                axios.get('templates/product.html')
-            ]);
-
-            const query = this.titleSearch.trim().toLowerCase();
-
-            const products = allProducts.filter(product =>
-                product.name.toLowerCase().includes(query)
-            );
-
-            if (!container.isConnected ||
-                version !== this.searchVersion) return;
-
-            if (products.length === 0) {
-                container.innerHTML = `
-                <div class="catalog-status">
-                    <h3>No products found</h3>
-                    <p>Try changing your search or filters.</p>
-
-                    <button class="btn btn-primary"
-                            onclick="clearFilters()">
-                        Clear filters
-                    </button>
-                </div>
-            `;
-
-                return;
-            }
-
-            container.innerHTML = Mustache.render(
-                template.data,
-                { products }
-            );
-
-            this.enableButtons();
-        }
-        catch (error) {
-            if (!container.isConnected ||
-                version !== this.searchVersion) return;
-
-            container.innerHTML = `
-            <div class="catalog-status">
-                <h3>Unable to load products</h3>
-
-                <button class="btn btn-primary"
-                        onclick="productService.search()">
-                    Try again
-                </button>
-            </div>
-        `;
-
-            console.error(error);
-        }
-    }
-
-    enableButtons() {
-        const buttons = [...document.querySelectorAll(".add-button")];
-
-        if (userService.isLoggedIn()) {
-            buttons.forEach(button => {
-                button.classList.remove("invisible")
-            });
-        }
-        else {
-            buttons.forEach(button => {
-                button.classList.add("invisible")
-            });
-        }
-    }
-
+// For sums, where "Free" would read oddly.
+function formatTotal(amount) {
+    return `$${Number(amount).toLocaleString('en-US', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+    })}`;
 }
 
+function formatPrice(price) {
+    return Number(price) === 0 ? "Free" : formatTotal(price);
+}
 
+class ProductService {
 
+    // The last answer from getStore(), for things like search suggestions.
+    store = null;
 
+    // Platform and year for the original products, keyed by exact name, because
+    // the API has no field for either. A failure here is only logged.
+    loadDetails() {
+        this.detailsRequest ??= axios
+            .get('js/data/product-details.json')
+            .then(response => response.data)
+            .catch(error => {
+                console.error(error);
+                this.detailsRequest = null;
+                return {};
+            });
+
+        return this.detailsRequest;
+    }
+
+    // "Super Metroid (SNES)" becomes "Super Metroid" and "SNES". Other brackets,
+    // such as "(Indigo)", are part of the name.
+    splitName(fullName) {
+        const [, name, platform] = fullName.match(/^(.*) \(([^()]+)\)$/) || [];
+
+        return PLATFORMS[platform]
+            ? { name, platform }
+            : { name: fullName, platform: null };
+    }
+
+    // Adds everything the pages show to a product from the API.
+    prepare(product, categories, details) {
+        const known = details[product.name] || {};
+        const { name, platform: ending } = this.splitName(product.name);
+
+        const categoryName = categories.find(category =>
+            category.categoryId === product.categoryId
+        )?.name || "";
+
+        const platform = ending || known.platform ||
+            (categoryName === "PC Games" ? "PC" : null);
+
+        const stock = Number(product.stock);
+        const out = stock <= 0;
+        const low = !out && stock < 5;
+
+        return {
+            ...product,
+            name,
+            platform,
+            family: PLATFORMS[platform]?.family || known.family || null,
+            retro: Boolean(PLATFORMS[platform]?.retro),
+            year: known.year || null,
+            age: known.year || PLATFORMS[platform]?.launched || 9999,
+
+            categoryName,
+            meta: platform || categoryName,
+            isGame: ["Console Games", "Handheld Games", "PC Games"]
+                .includes(categoryName),
+
+            img: product.imageUrl
+                ? `images/products/${encodeURIComponent(product.imageUrl)}`
+                : NO_IMAGE,
+
+            price: Number(product.price),
+            cost: formatPrice(product.price),
+
+            stock,
+            out,
+            low,
+            buy: !out,
+            note: out
+                ? "Out of stock"
+                : low ? `Only ${stock} left` : "In stock"
+        };
+    }
+
+    // Every product and category, freshly loaded.
+    async getStore() {
+        const [products, categories, details] = await Promise.all([
+            axios.get(`${config.baseUrl}/products`),
+            axios.get(`${config.baseUrl}/categories`),
+            this.loadDetails()
+        ]);
+
+        this.store = {
+            categories: categories.data,
+            details,
+            products: products.data.map(product =>
+                this.prepare(product, categories.data, details)
+            )
+        };
+
+        return this.store;
+    }
+
+    // Filters by category, genre and price in the API. It takes one category and
+    // one genre at a time, so several choices mean several requests.
+    async find({ categoryIds = [], genres = [], min = null, max = null }) {
+        const { categories, details } = this.store;
+
+        const requests = (categoryIds.length ? categoryIds : [null])
+            .flatMap(cat => (genres.length ? genres : [null])
+                .map(subCategory => axios.get(`${config.baseUrl}/products`, {
+                    params: { cat, subCategory, minPrice: min, maxPrice: max }
+                }))
+            );
+
+        return (await Promise.all(requests))
+            .flatMap(response => response.data)
+            .map(product => this.prepare(product, categories, details))
+            .sort((a, b) => a.productId - b.productId);
+    }
+
+    // The same details for products that arrive inside a cart or an order.
+    async describe(products) {
+        const { categories, details } = this.store || await this.getStore();
+
+        return products.map(
+            product => this.prepare(product, categories, details)
+        );
+    }
+}
 
 document.addEventListener('DOMContentLoaded', () => {
     productService = new ProductService();
-
 });

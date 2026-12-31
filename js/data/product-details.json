@@ -1,0 +1,118 @@
+{
+  "The Legend of Zelda: Breath of the Wild": {
+    "platform": "Switch",
+    "year": 2017
+  },
+  "Super Mario Odyssey": {
+    "platform": "Switch",
+    "year": 2017
+  },
+  "God of War": {
+    "family": "PlayStation",
+    "year": 2018
+  },
+  "Halo Infinite": {
+    "platform": "Xbox Series X",
+    "year": 2021
+  },
+  "Spider-Man: Miles Morales": {
+    "platform": "PS5",
+    "year": 2020
+  },
+  "Mario Kart World": {
+    "platform": "Switch 2",
+    "year": 2025
+  },
+  "Forza Horizon 5": {
+    "platform": "Xbox Series X",
+    "year": 2021
+  },
+  "Animal Crossing: New Horizons": {
+    "platform": "Switch",
+    "year": 2020
+  },
+  "Metroid Dread": {
+    "platform": "Switch",
+    "year": 2021
+  },
+  "Elden Ring": {
+    "platform": "Xbox Series X",
+    "year": 2022
+  },
+  "Horizon Forbidden West": {
+    "platform": "PS4",
+    "year": 2022
+  },
+  "The Last of Us Part II": {
+    "family": "PlayStation",
+    "year": 2020
+  },
+  "Hogwarts Legacy": {
+    "platform": "Switch 2",
+    "year": 2023
+  },
+  "Street Fighter 6": {
+    "platform": "Switch 2",
+    "year": 2023
+  },
+  "Starfield": {
+    "platform": "Xbox Series X",
+    "year": 2023
+  },
+  "Cyberpunk 2077": {
+    "platform": "PC",
+    "year": 2020
+  },
+  "The Witcher 3: Wild Hunt": {
+    "platform": "PC",
+    "year": 2015
+  },
+  "Minecraft Java Edition": {
+    "platform": "PC",
+    "year": 2011
+  },
+  "Diablo IV": {
+    "platform": "PC",
+    "year": 2023
+  },
+  "Stardew Valley": {
+    "platform": "PC",
+    "year": 2016
+  },
+  "Red Dead Redemption 2": {
+    "platform": "PC",
+    "year": 2019
+  },
+  "Among Us": {
+    "platform": "PC",
+    "year": 2018
+  },
+  "Grand Theft Auto V": {
+    "platform": "PC",
+    "year": 2015
+  },
+  "World of Warcraft": {
+    "platform": "PC",
+    "year": 2004
+  },
+  "Counter-Strike 2": {
+    "platform": "PC",
+    "year": 2023
+  },
+  "Overwatch 2": {
+    "platform": "PC",
+    "year": 2022
+  },
+  "Fall Guys": {
+    "platform": "PC",
+    "year": 2020
+  },
+  "League of Legends": {
+    "platform": "PC",
+    "year": 2009
+  },
+  "Call of Duty: Modern Warfare III": {
+    "platform": "Xbox Series X",
+    "year": 2023
+  }
+}

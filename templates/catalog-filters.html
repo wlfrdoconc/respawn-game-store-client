@@ -1,0 +1,10 @@
+{{#choices}}
+<label class="check{{#dim}} check--dim{{/dim}}">
+    <input type="checkbox" value="{{value}}"
+           data-kind="{{kind}}" data-focus-key="{{kind}} {{value}}"
+           onchange="toggleFilter(this.dataset.kind, this.value, this.checked)"
+           {{#checked}}checked{{/checked}}>
+    <span>{{value}}</span>
+    <small>{{count}}</small>
+</label>
+{{/choices}}
